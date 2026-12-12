@@ -37,10 +37,10 @@ describe("release workflow policy", () => {
     );
   });
 
-  it("uses a hosted Mac for v1.1.0 and keeps other releases on the dedicated runner", () => {
+  it("uses a hosted Mac for v1.1.1 and keeps other releases on the dedicated runner", () => {
     const workflow = read(".github/workflows/release.yml");
     expect(workflow).toContain(
-      'runs-on: ${{ github.ref == \'refs/tags/v1.1.0\' && \'macos-15\' || fromJSON(\'["self-hosted","macOS","ARM64","spool-ledger-release"]\') }}',
+      'runs-on: ${{ github.ref == \'refs/tags/v1.1.1\' && \'macos-15\' || fromJSON(\'["self-hosted","macOS","ARM64","spool-ledger-release"]\') }}',
     );
     expect(workflow.match(/macos-15/g)).toHaveLength(1);
     expect(workflow).toContain("timeout-minutes: 90");

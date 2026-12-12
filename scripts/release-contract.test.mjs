@@ -224,7 +224,7 @@ describe("release contract", () => {
     ).toThrow(/evidence document/i);
   });
 
-  it("keeps the v1.1.0 Mac alpha opt-in specific to that tag", () => {
+  it("limits the Mac alpha to the exact approved tag and explicit opt-in", () => {
     const alpha = structuredClone(matrix);
     alpha.platforms[1].release_enabled = false;
     alpha.platforms[1].pending = "Operator AMS acceptance";
@@ -236,7 +236,12 @@ describe("release contract", () => {
     expect(() => check("v1.1.0")).toThrow(/not release enabled/i);
     expect(() => check("v1.1.1", true)).toThrow(/not release enabled/i);
     alpha.platforms[1].alpha_preview_tag = "v1.1.1";
-    expect(() => check("v1.1.1", true)).toThrow(/invalid alpha preview/i);
+    expect(check("v1.1.1", true)).toBeUndefined();
+    expect(() => check("v1.1.1")).toThrow(/not release enabled/i);
+    expect(() => check("v1.1.0", true)).toThrow(/not release enabled/i);
+    expect(() => check("v1.1.2", true)).toThrow(/not release enabled/i);
+    alpha.platforms[1].alpha_preview_tag = "v1.1.2";
+    expect(() => check("v1.1.2", true)).toThrow(/invalid alpha preview/i);
   });
 
   it("produces deterministic unsigned artifact names", () => {

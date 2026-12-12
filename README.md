@@ -98,7 +98,7 @@ If sync times out, the local files stay in place. Check Bambu Studio and use **R
 | macOS          | Universal alpha preview. **macOS needs more testing.** [Send feedback](https://github.com/RemindZ/Spool-Ledger/issues). |
 | Linux          | Not release-supported.                                                                                                  |
 
-Packages are unsigned and the macOS preview is unnotarized. See [download and checksum guidance](docs/release/unsigned-release-notice.md). The screenshots and films show the v1.1.0 workspace. The earlier v0.9.0 beta uses a different interface.
+Packages are unsigned and the macOS preview is unnotarized. See [download and checksum guidance](docs/release/unsigned-release-notice.md). The screenshots and films show the workspace shared by v1.1.0 and v1.1.1. The earlier v0.9.0 beta uses a different interface.
 
 ## What it does
 

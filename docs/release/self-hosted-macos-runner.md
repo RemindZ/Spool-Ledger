@@ -2,7 +2,7 @@
 
 The dedicated Apple Silicon MacBook is reserved for release and acceptance jobs. Pull requests and ordinary pushes must never route jobs to it.
 
-The repository had no registered runner for v1.1.0. That tag alone builds on GitHub’s Apple Silicon `macos-15` image after protected-tag preflight. It uses the same architecture checks, unsigned packaging, artifact verification and draft publication steps. The separate installed-profile acceptance workflow still requires the dedicated MacBook.
+No MacBook runner was registered for v1.1.0 or v1.1.1. Each of those tags uses GitHub’s Apple Silicon `macos-15` image after protected-tag preflight. It uses the same architecture checks, unsigned packaging, artifact verification and draft publication steps. The separate installed-profile acceptance workflow still requires the dedicated MacBook.
 
 ## One-time host setup
 

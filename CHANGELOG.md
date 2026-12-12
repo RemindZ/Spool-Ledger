@@ -2,6 +2,15 @@
 
 All notable changes to Spool Ledger (Bambu Filament Migrator) are recorded here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-12
+
+### Changed
+
+- Spool Ledger uses the same green spool icon on Windows and macOS, in Windows setup and uninstall, and in the browser tab.
+- The README illustrates how one profile maps to two nozzle sizes. The 32-second tour plays in GitHub’s video player at 1080p with sound.
+
+Migration, backup and restore behavior is unchanged from v1.1.0.
+
 ## [1.1.0] - 2026-12-12
 
 The redesigned workspace is available for Windows x64, with a universal macOS alpha for testing.
@@ -75,6 +84,7 @@ First public beta.
 - Restore only transaction-owned files whose current hashes still match the recorded run.
 - Unsigned Windows x64 packages and an unsigned, unnotarized macOS alpha preview.
 
+[1.1.1]: https://github.com/RemindZ/Spool-Ledger/releases/tag/v1.1.1
 [1.1.0]: https://github.com/RemindZ/Spool-Ledger/releases/tag/v1.1.0
 [1.0.0]: https://github.com/RemindZ/Spool-Ledger/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/RemindZ/Spool-Ledger/releases/tag/v0.9.0

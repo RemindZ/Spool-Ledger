@@ -24,7 +24,12 @@ const REQUIRED_PLATFORMS = new Map([
 ]);
 
 // Each macOS alpha preview tag needs its own explicit owner approval.
-const OWNER_APPROVED_MAC_ALPHA_TAGS = new Set(["v0.9.0", "v1.0.0", "v1.1.0"]);
+const OWNER_APPROVED_MAC_ALPHA_TAGS = new Set([
+  "v0.9.0",
+  "v1.0.0",
+  "v1.1.0",
+  "v1.1.1",
+]);
 
 export function parseReleaseTag(tag) {
   const match = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(tag);
