@@ -166,6 +166,26 @@ describe("application chrome", () => {
 });
 
 describe("filament profiles picker", () => {
+  it("announces selection changes and clears all filters without losing a pick", async () => {
+    renderPicker({ initialSelected: ["pla-matte"] });
+    expect(
+      screen
+        .getByText("preset selected", { exact: false })
+        .closest("[aria-live]"),
+    ).toHaveAttribute("aria-live", "polite");
+    const search = screen.getByLabelText("Search presets in this view");
+    await fireEvent.input(search, { target: { value: "abs" } });
+    await fireEvent.click(screen.getByLabelText("Show selected only"));
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Reset filters" }),
+    );
+    expect(search).toHaveValue("");
+    expect(screen.getByLabelText("Show selected only")).not.toBeChecked();
+    expect(card("PLA")).toHaveClass("has-selection");
+    expect(card("ABS")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Reset filters" })).toBeNull();
+  });
+
   it("lays out material cards with the tiering rule and selection meters", async () => {
     renderPicker({ initialSelected: ["pla-matte"] });
 

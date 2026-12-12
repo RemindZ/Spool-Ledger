@@ -402,6 +402,21 @@ describe("application workflow", () => {
     expect(screen.getByLabelText(`Select ${source.name}`)).toBeInTheDocument();
   });
 
+  it("returns from an empty review to the current step without building a plan", async () => {
+    render(App);
+    await workspaceReady();
+    await fireEvent.click(screen.getByRole("tab", { name: /Review plan/ }));
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Back to workspace" }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByRole("heading", { name: "Filament profiles" }),
+      ).toHaveFocus(),
+    );
+    expect(mocks.buildPlan).not.toHaveBeenCalled();
+  });
+
   it("orders the three steps and reports live counts in the spines and action bar", async () => {
     render(App);
     await workspaceReady();
@@ -488,7 +503,7 @@ describe("application workflow", () => {
     expect(review).toHaveAttribute("aria-selected", "true");
     expect(
       screen.getByText(
-        "Build a migration plan to review exact output operations.",
+        "Choose presets and printers in the workspace, then continue to review.",
       ),
     ).toBeInTheDocument();
 
@@ -499,7 +514,7 @@ describe("application workflow", () => {
     );
     expect(
       screen.getByText(
-        "Commit a migration before previewing journal-owned restore paths.",
+        "After a migration, you can preview which files are safe to restore.",
       ),
     ).toBeInTheDocument();
   });
@@ -860,6 +875,11 @@ describe("application workflow", () => {
     );
 
     await waitFor(() => expect(mocks.synchronizeRun).toHaveBeenCalledTimes(2));
+    expect(mocks.synchronizeRun).toHaveBeenNthCalledWith(
+      2,
+      "run-1",
+      expect.any(Function),
+    );
     expect(await screen.findByText("1 / 1 IDs assigned")).toBeInTheDocument();
   });
 

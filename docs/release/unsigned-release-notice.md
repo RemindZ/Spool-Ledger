@@ -1,6 +1,6 @@
 ## Unsigned initial release
 
-Spool Ledger v1.0.0 is the first stable release.
+The available v0.9.0 downloads are a public beta. Check the tag and platform before installing.
 
 Windows x64 is the supported platform. **macOS is an alpha preview: additional testing is needed, and we welcome your feedback.** The Mac build contains Apple Silicon and Intel executable slices, but exact human-tested environment and artifact records are incomplete. Do not interpret a universal build as verified compatibility on every Mac or macOS 12.
 
@@ -19,8 +19,8 @@ Replace `X.Y.Z` with the release version shown above.
 
 Compatibility evidence:
 
-- [Windows x64 baseline](https://github.com/Remindz/bambu-filament-migrator/blob/main/docs/compatibility/windows-x64-baseline.md)
-- [Universal macOS baseline](https://github.com/Remindz/bambu-filament-migrator/blob/main/docs/compatibility/macos-universal-baseline.md)
+- [Windows x64 baseline](https://github.com/RemindZ/Spool-Ledger/blob/main/docs/compatibility/windows-x64-baseline.md)
+- [Universal macOS baseline](https://github.com/RemindZ/Spool-Ledger/blob/main/docs/compatibility/macos-universal-baseline.md)
 
 - Windows SmartScreen may warn before opening an installer or portable executable. Verify `SHA256SUMS.txt` and the GitHub provenance attestation before continuing.
 - macOS Gatekeeper may require right-clicking the application and choosing **Open**, or approving it in **System Settings > Privacy & Security**. Do not disable Gatekeeper globally.
@@ -35,7 +35,7 @@ sha256sum -c SHA256SUMS.txt
 Verify GitHub build provenance:
 
 ```bash
-gh attestation verify <downloaded-file> -R Remindz/bambu-filament-migrator
+gh attestation verify <downloaded-file> -R RemindZ/Spool-Ledger
 ```
 
 A successful automated build proves artifact provenance and build integrity. Platform support remains tied to the compatibility records linked from the repository.

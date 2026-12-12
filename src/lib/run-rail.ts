@@ -173,16 +173,17 @@ export function runRail(input: RunRailInput): RunRail {
     steps[8].state = "skipped";
     activeIndex = FINAL;
     finished = true;
-  } else if (syncFinished) {
-    activeIndex = FINAL;
-    finished = true;
   } else if (input.syncStopped) {
+    // The backend also reports a final monitoring timestamp on timeout.
     const reached = Math.max(7, lastStarted);
     steps[reached].state = "stopped";
     steps[reached].durationMs = null;
     activeIndex = FINAL;
     finished = true;
     stopped = true;
+  } else if (syncFinished) {
+    activeIndex = FINAL;
+    finished = true;
   } else {
     activeIndex = Math.max(7, lastStarted);
     steps[activeIndex].state = "active";
@@ -190,7 +191,7 @@ export function runRail(input: RunRailInput): RunRail {
   }
   if (finished) steps[FINAL].state = "active";
 
-  const total = steps.reduce((sum, step) => sum + (step.durationMs ?? 0), 0);
+  const total = measured.reduce((sum, step) => sum + (step.durationMs ?? 0), 0);
   const summary =
     activeIndex < 0
       ? "No transaction started"

@@ -58,6 +58,37 @@ describe("enabled printer manager", () => {
     expect(source).toMatch(
       /\.printer-manager-dialog \.modal-dialog-surface\s*\{[^}]*width:\s*100%/s,
     );
+    expect(source).toMatch(
+      /\.printer-manager-dialog \.modal-dialog-surface\s*\{[^}]*grid-template-rows:\s*auto minmax\(0, 1fr\) auto/s,
+    );
+  });
+
+  it("keeps nozzle guidance beside Save when the printer list scrolls", async () => {
+    render(PrinterManagerDialog, {
+      open: true,
+      catalogId: "targets:1",
+      printers,
+      enabledPrinterIds: new Set(["official:H2C"]),
+      selectedNozzles: { "official:H2C": new Set(["0.4"]) },
+      onSave: vi.fn(),
+      onCancel: vi.fn(),
+    });
+
+    const dialog = await screen.findByRole("dialog");
+    const save = within(dialog).getByRole("button", { name: "Save changes" });
+    const footer = within(save.closest("footer")!);
+    await fireEvent.click(
+      within(dialog).getByLabelText("Bambu Lab H2C 0.4 mm nozzle"),
+    );
+    expect(save).toBeDisabled();
+    expect(footer.getByRole("status")).toHaveTextContent(
+      "Choose a nozzle for Bambu Lab H2C.",
+    );
+    await fireEvent.click(
+      within(dialog).getByLabelText("Bambu Lab H2C 0.4 mm nozzle"),
+    );
+    expect(footer.getByRole("status")).toHaveTextContent("1 of 1 enabled");
+    expect(save).toBeEnabled();
   });
 
   it("keeps draft changes isolated until Save changes", async () => {

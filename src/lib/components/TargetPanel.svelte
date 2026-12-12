@@ -74,7 +74,11 @@
           >{all ? "Clear all" : "Select all"}</button
         >
       </div>
-      <div class="nozzles">
+      <div
+        class="nozzles"
+        role="group"
+        aria-label={`Nozzle sizes for ${printer.name}`}
+      >
         {#each printer.nozzles as nozzle (nozzle.id)}
           <label
             class="nozzle"
@@ -92,7 +96,7 @@
               onchange={() => onNozzleToggle(printer.id, nozzle.diameter)}
             />
             <span
-              >{nozzle.diameter}{#if !nozzle.supported}<span class="sr-only"
+              >{nozzle.diameter} mm{#if !nozzle.supported}<span class="sr-only"
                   >&#32;Unavailable for this official printer</span
                 >{/if}</span
             >

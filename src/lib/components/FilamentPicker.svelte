@@ -1,5 +1,10 @@
 <script lang="ts">
-  import { AlertTriangle, ArrowLeft, Search } from "@lucide/svelte";
+  import {
+    AlertTriangle,
+    ArrowLeft,
+    ChevronRight,
+    Search,
+  } from "@lucide/svelte";
   import { tick } from "svelte";
   import ChecklistMenu, { type ChecklistGroup } from "./ChecklistMenu.svelte";
   import CatalogMenu from "./CatalogMenu.svelte";
@@ -32,6 +37,7 @@
     type PickerView,
   } from "../picker";
   import {
+    defaultFilters,
     MIGRATION_STATUSES,
     SOURCE_KEYS,
     sourceKey,
@@ -133,6 +139,14 @@
     [...new Set(sources.flatMap((source) => source.compatible_printers))].sort(
       (left, right) => left.localeCompare(right),
     ),
+  );
+  const filtered = $derived(
+    filters.search ||
+      filters.selectedOnly ||
+      filters.sources.size !== SOURCE_KEYS.length ||
+      filters.hiddenVendors.size ||
+      filters.hiddenPrinters.size ||
+      filters.hiddenStatuses.size,
   );
   const hidden = $derived(hiddenSelectedCount(view));
 
@@ -493,6 +507,17 @@
       {/if}
     {/if}
   </nav>
+  {#if filtered}
+    <button
+      type="button"
+      class="btn btn-quiet reset-filters"
+      onclick={() => {
+        onFiltersChanged(defaultFilters());
+        vendorQuery = printerQuery = "";
+        crumbs?.querySelector<HTMLElement>("[aria-current]")?.focus();
+      }}>Reset filters</button
+    >
+  {/if}
   {#if shown.length}
     <div class="path-actions">
       <span
@@ -569,21 +594,30 @@
         {#each materialCards(view) as card (card.id)}
           <article class="mat-card" class:has-selection={card.selected > 0}>
             <div class="mat-head">
+              <img
+                src="/design/spool.png"
+                class="material-spool"
+                data-material={card.id}
+                alt=""
+                width="58"
+                height="58"
+              />
               <div class="mat-title">
                 <h3 class="mat-name">{card.label}</h3>
+                <p class="mat-meta">
+                  <strong>{card.count}</strong>
+                  {card.count === 1 ? "preset" : "presets"} · {plural(
+                    card.manufacturers,
+                    "manufacturer",
+                  )}
+                </p>
                 {#if card.selected}<span class="sel-pill"
                     >{card.selected} selected</span
                   >{/if}
               </div>
               {@render scopeCheck([card.id], card.label)}
             </div>
-            <p class="mat-meta">
-              <strong>{card.count}</strong>
-              {card.count === 1 ? "preset" : "presets"} · {plural(
-                card.manufacturers,
-                "manufacturer",
-              )}
-            </p>
+
             {@render meter(card.selected, card.count)}
             {#if card.layout === "tiered"}
               <p class="mat-types">{card.types.join(" · ")}</p>
@@ -591,10 +625,11 @@
                 type="button"
                 class="mat-open"
                 onclick={() => go([card.id], "forward")}
-                ><span>Browse {card.types.length} types</span><span
+                ><span>Browse {card.types.length} types</span><ChevronRight
                   class="mat-arrow"
-                  aria-hidden="true">→</span
-                ></button
+                  size={17}
+                  aria-hidden="true"
+                /></button
               >
             {:else if card.layout === "single"}
               <p class="mat-types">{card.manufacturerNames.join(", ")}</p>
@@ -602,10 +637,11 @@
                 type="button"
                 class="mat-open"
                 onclick={() => go([card.id, card.types[0]], "forward")}
-                ><span>Browse {plural(card.count, "preset")}</span><span
+                ><span>Browse {plural(card.count, "preset")}</span><ChevronRight
                   class="mat-arrow"
-                  aria-hidden="true">→</span
-                ></button
+                  size={17}
+                  aria-hidden="true"
+                /></button
               >
             {:else}
               <ul class="mat-subrows" aria-label={`${card.label} types`}>
@@ -617,10 +653,12 @@
                       ><span class="sub-name">{row.type}</span
                       >{#if row.selected}<span class="sel-pill"
                           >{row.selected}</span
-                        >{/if}<span class="sub-count">{row.count}</span><span
+                        >{/if}<span class="sub-count">{row.count}</span
+                      ><ChevronRight
                         class="mat-arrow"
-                        aria-hidden="true">→</span
-                      ></button
+                        size={17}
+                        aria-hidden="true"
+                      /></button
                     >
                   </li>
                 {/each}
@@ -666,10 +704,11 @@
               type="button"
               class="mat-open"
               onclick={() => go([path[0], card.type], "forward")}
-              ><span>Browse presets</span><span
+              ><span>Browse presets</span><ChevronRight
                 class="mat-arrow"
-                aria-hidden="true">→</span
-              ></button
+                size={17}
+                aria-hidden="true"
+              /></button
             >
           </article>
         {/each}
@@ -685,7 +724,7 @@
 </div>
 
 <div class="picker-foot">
-  <p class="sel-count">
+  <p class="sel-count" aria-live="polite" aria-atomic="true">
     <strong>{selectedIds.size}</strong>
     {selectedIds.size === 1 ? "preset" : "presets"} selected{#if hidden}<span
         class="selection-detail">{` · ${hidden} hidden by filters`}</span

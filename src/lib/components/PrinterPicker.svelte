@@ -1,6 +1,24 @@
+<script module lang="ts">
+  import type { PrinterTarget } from "../types";
+
+  export function nozzleGuidance(
+    printers: PrinterTarget[],
+    enabled: Set<string>,
+    nozzles: Record<string, Set<string>>,
+  ): string {
+    for (const id of enabled) {
+      if (nozzles[id]?.size) continue;
+      const printer = printers.find((item) => item.id === id);
+      return printer
+        ? `Choose a nozzle for ${printer.name}.`
+        : "Check your enabled printers.";
+    }
+    return "";
+  }
+</script>
+
 <script lang="ts">
   import { BadgeCheck, CircleDashed } from "@lucide/svelte";
-  import type { PrinterTarget } from "../types";
   import PrinterArtwork from "./PrinterArtwork.svelte";
 
   let {
@@ -65,37 +83,50 @@
 
 <div class="printer-picker">
   {#each officialPrinters as printer (printer.id)}
-    <article
-      class:enabled={enabledPrinterIds.has(printer.id)}
-      class="printer-pick-card"
-    >
+    {@const enabled = enabledPrinterIds.has(printer.id)}
+    {@const available = printer.nozzles.some((nozzle) => nozzle.supported)}
+    <article class:enabled class="printer-pick-card">
       <label class="printer-choice">
-        <input
-          type="checkbox"
-          checked={enabledPrinterIds.has(printer.id)}
-          aria-label={`Enable ${printer.name}`}
-          onchange={() => togglePrinter(printer)}
-        />
         <PrinterArtwork {catalogId} {printer} />
         <span class="printer-choice-copy">
           <strong>{printer.name}</strong>
-          <small><BadgeCheck size={13} /> Official {printer.code}</small>
+          <small><BadgeCheck size={14} /> Official {printer.code}</small>
         </span>
+        <input
+          type="checkbox"
+          checked={enabled}
+          disabled={!available && !enabled}
+          aria-label={`Enable ${printer.name}`}
+          onchange={() => togglePrinter(printer)}
+        />
       </label>
 
-      <fieldset disabled={!enabledPrinterIds.has(printer.id)}>
-        <legend>Default nozzles</legend>
+      <fieldset disabled={!enabled}>
+        <legend>
+          {#if !available}
+            No supported nozzles
+          {:else if enabled && !selectedNozzles[printer.id]?.size}
+            Choose a default nozzle
+          {:else}
+            Default nozzles
+          {/if}
+        </legend>
         <div class="picker-nozzles">
-          {#each printer.nozzles.filter((nozzle) => nozzle.supported) as nozzle (nozzle.id)}
-            <label>
+          {#each printer.nozzles as nozzle (nozzle.id)}
+            <label
+              class="nozzle"
+              title={nozzle.supported
+                ? undefined
+                : "Unavailable for this printer"}
+            >
               <input
                 type="checkbox"
+                disabled={!nozzle.supported}
                 checked={selectedNozzles[printer.id]?.has(nozzle.diameter) ??
                   false}
                 aria-label={`${printer.name} ${nozzle.diameter} mm nozzle`}
                 onchange={() => toggleNozzle(printer.id, nozzle.diameter)}
               />
-              <CircleDashed size={16} strokeWidth={1.7} />
               <span>{nozzle.diameter} mm</span>
             </label>
           {/each}
@@ -113,47 +144,53 @@
 <style>
   .printer-picker {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 0.875rem;
+    color: var(--text);
   }
 
   .printer-pick-card {
     display: grid;
+    align-content: start;
     gap: 0.75rem;
     min-width: 0;
-    padding: 0.85rem;
+    padding: 1rem;
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
-    background: var(--surface-raised);
-    transition:
-      border-color 140ms ease,
-      box-shadow 140ms ease;
+    background: var(--surface);
   }
 
   .printer-pick-card.enabled {
     border-color: var(--accent);
-    box-shadow: inset 0 0 0 1px var(--accent-soft);
+    background: color-mix(in oklch, var(--accent) 5%, var(--surface-raised));
   }
 
   .printer-choice {
     display: flex;
     align-items: center;
-    gap: 0.7rem;
+    gap: 0.75rem;
     min-width: 0;
     cursor: pointer;
   }
 
+  .printer-choice:has(input:disabled) {
+    cursor: not-allowed;
+  }
+
   .printer-choice > input {
-    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    flex: none;
+    accent-color: var(--action);
   }
 
   .printer-choice-copy {
     display: grid;
     gap: 0.2rem;
+    flex: 1;
     min-width: 0;
-  }
-
-  .printer-choice-copy strong {
+    font-size: 1rem;
     overflow-wrap: anywhere;
   }
 
@@ -165,8 +202,6 @@
   }
 
   fieldset {
-    display: grid;
-    gap: 0.45rem;
     min-width: 0;
     margin: 0;
     padding: 0;
@@ -174,41 +209,42 @@
   }
 
   legend {
-    margin-bottom: 0.35rem;
-    font-size: 0.75rem;
-    font-weight: 700;
+    margin-bottom: 0.4rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
     color: var(--text-muted);
   }
 
   .picker-nozzles {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(3.25rem, 1fr));
+    gap: 0.375rem;
   }
 
-  .picker-nozzles label {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.35rem 0.45rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    cursor: pointer;
+  .nozzle span {
+    min-height: 2.25rem;
+    font-size: 0.75rem;
   }
 
-  .picker-nozzles label:has(input:checked) {
-    border-color: var(--accent);
-    color: var(--accent-strong);
-    background: var(--accent-soft);
+  fieldset:disabled input:not([disabled]) + span {
+    opacity: 1;
+    color: var(--text-muted);
+    border-color: var(--hairline);
+    background: transparent;
+    text-decoration: none;
   }
 
-  fieldset:disabled {
-    opacity: 0.55;
+  .nozzle:hover input:enabled + span,
+  .printer-pick-card:has(.printer-choice:hover input:enabled) {
+    border-color: var(--accent-strong);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .printer-pick-card {
-      transition: none;
+  @media (prefers-reduced-motion: no-preference) {
+    .printer-pick-card,
+    .nozzle span {
+      transition:
+        border-color 150ms ease,
+        background-color 150ms ease;
     }
   }
 </style>

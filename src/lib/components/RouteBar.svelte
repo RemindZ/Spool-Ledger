@@ -1,5 +1,10 @@
 <script lang="ts">
-  import { ArrowLeft } from "@lucide/svelte";
+  import {
+    ArrowLeft,
+    ArrowRight,
+    CircleCheck,
+    LoaderCircle,
+  } from "@lucide/svelte";
 
   let {
     step,
@@ -41,12 +46,17 @@
       <small>{steps[step].hint}</small>
     </p>
   </div>
-  <div class="summary">
+  <div class="summary" class:sr-only={step < steps.length - 1}>
     <span><strong>{sources}</strong> {plural(sources, "source")}</span>
     <span><strong>{targets}</strong> {plural(targets, "target")}</span>
     <span><strong>{outputs}</strong> {plural(outputs, "output")}</span>
   </div>
-  <span class="tag plan-state" class:warning={!ready}>{readinessLabel}</span>
+  <span class="plan-state" class:warning={!ready} role="status"
+    >{#if ready && !building}<CircleCheck
+        size={16}
+        aria-hidden="true"
+      />{/if}{building ? "Preparing review" : readinessLabel}</span
+  >
   {#if step > 0}
     <button type="button" class="btn btn-quiet route-back" onclick={onBack}
       ><ArrowLeft size={15} aria-hidden="true" /> Back</button
@@ -54,13 +64,19 @@
   {/if}
   <button
     class="btn btn-primary route-next"
-    class:is-building={building}
     type="button"
     aria-busy={building ? "true" : undefined}
     disabled={!ready || building}
     onclick={onContinue}
-    ><span>{building ? "Building plan…" : steps[step].next}</span><span
-      aria-hidden="true">→</span
-    ></button
+  >
+    {#if building}<LoaderCircle
+        class="busy-icon"
+        size={18}
+        aria-hidden="true"
+      /> Building plan…
+    {:else}{steps[step].next}<ArrowRight
+        size={17}
+        aria-hidden="true"
+      />{/if}</button
   >
 </div>

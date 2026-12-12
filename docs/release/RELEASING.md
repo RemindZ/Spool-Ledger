@@ -81,16 +81,16 @@ Download every draft asset and `SHA256SUMS.txt`, then verify:
 
 ```bash
 sha256sum -c SHA256SUMS.txt
-gh attestation verify <downloaded-file> -R Remindz/bambu-filament-migrator
+gh attestation verify <downloaded-file> -R RemindZ/Spool-Ledger
 ```
 
 On Windows, dogfood the NSIS installer, MSI installer, and portable executable. On macOS, dogfood the DMG and verify the application opens through the normal unsigned Gatekeeper approval flow. Confirm the displayed app version and complete a read-only discovery pass.
 
 ## 6. Complete public media
 
-Upload `docs/marketing/videos/spool-ledger-promo-v2.mp4` through a GitHub issue or pull-request draft. Copy the generated `https://github.com/user-attachments/assets/...` URL into the root README on its own line so GitHub renders the video player. The draft used for uploading does not need to be submitted.
+Upload `docs/marketing/videos/spool-ledger-launch.mp4` through a GitHub issue or pull-request draft. Copy the generated `https://github.com/user-attachments/assets/...` URL into the root README on its own line so GitHub renders the video player. The draft used for uploading does not need to be submitted.
 
-Run README formatting and local-link checks again after replacing the poster fallback.
+When the signed-in editor is unavailable, keep the full-length silent preview, a reduced-motion still and direct links to both MP4s in the repository. Verify all images and both film downloads from GitHub after publication. Run README formatting and local-link checks again.
 
 ## 7. Publish explicitly
 

@@ -50,12 +50,17 @@
   >
     <span class="spine-index">{number}</span>
     <img class="spine-icon" src={icon} width="1024" height="1024" alt="" />
-    <span class="spine-title">{title}</span>
-    <span class="spine-status"
-      ><strong>{count}</strong><small>{unit}</small></span
-    >
+    <span class="spine-copy"
+      ><span class="spine-title">{title}</span>
+      <span class="spine-status"
+        ><strong>{count}</strong><small>{unit}</small></span
+      >
+    </span>
   </button>
-  <header class="rail-head dark-island">
+  <header
+    class="rail-head dark-island"
+    aria-current={open ? "step" : undefined}
+  >
     <span class="rail-icon" aria-hidden="true"
       ><img src={icon} width="1024" height="1024" alt="" /></span
     >

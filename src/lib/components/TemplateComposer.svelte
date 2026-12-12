@@ -247,7 +247,9 @@
     >
       <div class="variable-picker-head">
         <span
-          ><strong>Name variables</strong><small>Adds to {label}.</small></span
+          ><strong>Name variables</strong><small
+            >Choose a variable to add it to this name.</small
+          ></span
         >
         <button
           type="button"

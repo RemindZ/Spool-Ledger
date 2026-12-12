@@ -3,6 +3,7 @@
 </script>
 
 <script lang="ts">
+  import { Layers, ListChecks, Activity, History } from "@lucide/svelte";
   let {
     active,
     planCount = 0,
@@ -14,10 +15,10 @@
   } = $props();
 
   const tabs = [
-    { view: "setup", label: "Workspace" },
-    { view: "plan", label: "Review plan" },
-    { view: "activity", label: "Run & verify" },
-    { view: "restore", label: "Restore" },
+    { view: "setup", icon: Layers, label: "Workspace" },
+    { view: "plan", icon: ListChecks, label: "Review plan" },
+    { view: "activity", icon: Activity, label: "Run & verify" },
+    { view: "restore", icon: History, label: "Restore" },
   ] as const;
 
   function select(view: WorkspaceView) {
@@ -55,7 +56,7 @@
       onclick={() => select(tab.view)}
       onkeydown={(event) => handleKeydown(event, index)}
     >
-      {tab.label}
+      <tab.icon size={17} aria-hidden="true" />{tab.label}
       {#if tab.view === "plan" && planCount > 0}
         <span class="tab-count">{planCount}</span>
       {/if}
