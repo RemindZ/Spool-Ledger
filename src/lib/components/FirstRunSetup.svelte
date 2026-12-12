@@ -1,13 +1,13 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { ArrowRight, Database, SlidersHorizontal } from "@lucide/svelte";
+  import { ArrowRight, Check } from "@lucide/svelte";
   import type {
     CatalogSource,
     PrinterTarget,
     SourceApp,
     SourceKind,
   } from "../types";
-  import PrinterPicker from "./PrinterPicker.svelte";
+  import PrinterPicker, { nozzleGuidance } from "./PrinterPicker.svelte";
 
   let {
     catalogId,
@@ -25,6 +25,15 @@
       selectedNozzles: Record<string, Set<string>>;
     }) => void;
   } = $props();
+
+  const apps = [
+    ["orca_slicer", "OrcaSlicer"],
+    ["bambu_studio", "Bambu Studio"],
+  ] as const;
+  const kinds = [
+    ["factory_system", "Factory / system"],
+    ["user_custom", "User / custom"],
+  ] as const;
 
   let sourceApps = $state(
     untrack(
@@ -46,26 +55,25 @@
         sourceKinds.has(source.source_kind),
     ),
   );
-  const everyEnabledPrinterHasNozzle = $derived(
-    [...enabledPrinterIds].every(
-      (printerId) => (selectedNozzles[printerId]?.size ?? 0) > 0,
-    ),
-  );
-  const canContinue = $derived(
-    sourceApps.size > 0 &&
-      sourceKinds.size > 0 &&
-      matchingSources.length > 0 &&
-      enabledPrinterIds.size > 0 &&
-      everyEnabledPrinterHasNozzle,
-  );
-
-  function countApp(app: SourceApp): number {
-    return sources.filter((source) => source.source_app === app).length;
-  }
-
-  function countKind(kind: SourceKind): number {
-    return sources.filter((source) => source.source_kind === kind).length;
-  }
+  const guidance = $derived.by(() => {
+    if (!sources.length)
+      return "Add filament profiles in your slicer and reopen Spool Ledger.";
+    if (!sourceApps.size) return "Select a source app.";
+    if (!sourceKinds.size) return "Select a profile type.";
+    if (!matchingSources.length)
+      return "No discovered profiles match this source and profile-type combination.";
+    if (
+      !printers.some(
+        (printer) =>
+          printer.kind === "official" &&
+          printer.nozzles.some((nozzle) => nozzle.supported),
+      )
+    ) {
+      return "Add an official printer with a supported nozzle in Bambu Studio and reopen Spool Ledger.";
+    }
+    if (!enabledPrinterIds.size) return "Select a printer to continue.";
+    return nozzleGuidance(printers, enabledPrinterIds, selectedNozzles);
+  });
 
   function countLabel(count: number): string {
     return `${count} ${count === 1 ? "profile" : "profiles"}`;
@@ -92,7 +100,7 @@
   }
 
   function complete() {
-    if (!canContinue) return;
+    if (guidance) return;
     onComplete({
       sourceApps: new Set(sourceApps),
       sourceKinds: new Set(sourceKinds),
@@ -109,101 +117,63 @@
 
 <main class="first-run-setup" aria-labelledby="first-run-title">
   <header class="first-run-hero">
-    <div class="setup-route-mark" aria-hidden="true">
-      <span><Database size={20} /></span>
-      <i></i>
-      <span><SlidersHorizontal size={20} /></span>
-    </div>
     <div>
-      <p class="section-kicker">First-run defaults</p>
       <h1 id="first-run-title">Set your migration route</h1>
       <p>
-        Choose what appears in your workspace and which official Bambu printers
-        receive migrated profiles. You can change these printer defaults later.
+        Choose your libraries and printers. You’ll pick individual profiles
+        next.
       </p>
     </div>
+    <img src="/design/spool.png" alt="" />
   </header>
 
   <div class="setup-sections">
     <section aria-labelledby="source-app-heading">
-      <header>
-        <span>1</span>
-        <div>
-          <h2 id="source-app-heading">Migrate from</h2>
-          <p>Use only the profile libraries you want to browse.</p>
-        </div>
-      </header>
+      <h2 id="source-app-heading">Migrate from</h2>
       <div class="setup-choice-grid">
-        <label>
-          <input
-            type="checkbox"
-            checked={sourceApps.has("orca_slicer")}
-            aria-label={`OrcaSlicer, ${countLabel(countApp("orca_slicer"))}`}
-            onchange={() => toggleApp("orca_slicer")}
-          />
-          <span
-            ><strong>OrcaSlicer</strong><small
-              >{countLabel(countApp("orca_slicer"))}</small
-            ></span
-          >
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={sourceApps.has("bambu_studio")}
-            aria-label={`Bambu Studio, ${countLabel(countApp("bambu_studio"))}`}
-            onchange={() => toggleApp("bambu_studio")}
-          />
-          <span
-            ><strong>Bambu Studio</strong><small
-              >{countLabel(countApp("bambu_studio"))}</small
-            ></span
-          >
-        </label>
+        {#each apps as [app, name] (app)}
+          {@const count = sources.filter(
+            (source) => source.source_app === app,
+          ).length}
+          <label>
+            <span
+              ><strong>{name}</strong><small>{countLabel(count)}</small></span
+            >
+            <input
+              type="checkbox"
+              class="source-check"
+              disabled={count === 0}
+              checked={sourceApps.has(app)}
+              aria-label={`${name}, ${countLabel(count)}`}
+              onchange={() => toggleApp(app)}
+            />
+          </label>
+        {/each}
       </div>
     </section>
 
     <section aria-labelledby="source-kind-heading">
-      <header>
-        <span>2</span>
-        <div>
-          <h2 id="source-kind-heading">Profile types</h2>
-          <p>Include factory presets, your custom profiles, or both.</p>
-        </div>
-      </header>
+      <h2 id="source-kind-heading">Profile types</h2>
       <div class="setup-choice-grid">
-        <label>
-          <input
-            type="checkbox"
-            checked={sourceKinds.has("factory_system")}
-            aria-label={`Factory / system, ${countLabel(countKind("factory_system"))}`}
-            onchange={() => toggleKind("factory_system")}
-          />
-          <span
-            ><strong>Factory / system</strong><small
-              >{countLabel(countKind("factory_system"))}</small
-            ></span
-          >
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={sourceKinds.has("user_custom")}
-            aria-label={`User / custom, ${countLabel(countKind("user_custom"))}`}
-            onchange={() => toggleKind("user_custom")}
-          />
-          <span
-            ><strong>User / custom</strong><small
-              >{countLabel(countKind("user_custom"))}</small
-            ></span
-          >
-        </label>
+        {#each kinds as [kind, name] (kind)}
+          {@const count = sources.filter(
+            (source) => source.source_kind === kind,
+          ).length}
+          <label>
+            <span
+              ><strong>{name}</strong><small>{countLabel(count)}</small></span
+            >
+            <input
+              type="checkbox"
+              class="source-check"
+              disabled={count === 0}
+              checked={sourceKinds.has(kind)}
+              aria-label={`${name}, ${countLabel(count)}`}
+              onchange={() => toggleKind(kind)}
+            />
+          </label>
+        {/each}
       </div>
-      {#if sourceApps.size > 0 && sourceKinds.size > 0 && matchingSources.length === 0}
-        <p class="setup-validation" role="status">
-          No discovered profiles match this source and profile-type combination.
-        </p>
-      {/if}
     </section>
 
     <section
@@ -211,11 +181,11 @@
       aria-labelledby="default-printers-heading"
     >
       <header>
-        <span>3</span>
-        <div>
-          <h2 id="default-printers-heading">Default printers</h2>
-          <p>Enable at least one official printer and its default nozzle.</p>
-        </div>
+        <h2 id="default-printers-heading">Default printers</h2>
+        <p>
+          Choose the printers and nozzle sizes you use. You can change these
+          later.
+        </p>
       </header>
       <PrinterPicker
         {catalogId}
@@ -228,163 +198,143 @@
   </div>
 
   <footer>
-    <p>
-      {matchingSources.length} matching {matchingSources.length === 1
-        ? "profile"
-        : "profiles"}
-      · {enabledPrinterIds.size} enabled {enabledPrinterIds.size === 1
-        ? "printer"
-        : "printers"}
-    </p>
+    <div role="status" aria-atomic="true" id="setup-status">
+      <strong
+        >{matchingSources.length} matching {matchingSources.length === 1
+          ? "profile"
+          : "profiles"}</strong
+      >
+      {#if guidance}
+        <span>{guidance}</span>
+      {:else}
+        <span class="ready"
+          ><Check size={16} />
+          {enabledPrinterIds.size}
+          {enabledPrinterIds.size === 1 ? "printer" : "printers"} enabled</span
+        >
+      {/if}
+    </div>
     <button
       type="button"
-      class="primary-button"
-      disabled={!canContinue}
+      class="btn btn-primary"
+      disabled={!!guidance}
+      aria-describedby="setup-status"
       onclick={complete}
     >
-      Continue to migration <ArrowRight size={16} />
+      Continue to migration <ArrowRight size={17} />
     </button>
   </footer>
 </main>
 
 <style>
+  :global(html):has(.first-run-setup) {
+    scroll-padding-block: 6rem 10rem;
+  }
+
   .first-run-setup {
-    display: grid;
-    gap: 1rem;
-    width: min(70rem, calc(100% - 2rem));
-    margin: 1.25rem auto 2rem;
+    width: min(64rem, 100% - 2rem);
+    margin: clamp(0.75rem, 5vh - 1rem, 3rem) auto 2rem;
+    font-size: 0.9375rem;
   }
 
   .first-run-hero {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 1rem;
-    padding: 1.15rem 1.25rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    background: var(--surface-raised);
-  }
-
-  .first-run-hero h1,
-  .first-run-hero p,
-  .setup-sections h2,
-  .setup-sections p {
-    margin: 0;
-  }
-
-  .first-run-hero > div:last-child {
-    display: grid;
-    gap: 0.35rem;
-  }
-
-  .first-run-hero > div:last-child > p:last-child,
-  .setup-sections section > header p {
-    color: var(--text-muted);
-  }
-
-  .setup-route-mark {
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0 1.5rem 1rem;
   }
 
-  .setup-route-mark span {
-    display: grid;
-    width: 2.6rem;
-    height: 2.6rem;
-    place-items: center;
-    border: 1px solid var(--accent);
-    border-radius: 50%;
-    color: var(--accent-strong);
-    background: var(--accent-soft);
+  .first-run-hero img {
+    width: clamp(6.5rem, 16vh, 10rem);
+    aspect-ratio: 1;
+    flex: none;
+    filter: drop-shadow(
+      0 10px 8px color-mix(in srgb, var(--dark-bg) 16%, transparent)
+    );
   }
 
-  .setup-route-mark i {
-    width: 1.4rem;
-    height: 1px;
-    background: var(--orca-accent);
+  h1 {
+    font-size: clamp(1.625rem, 3.2vw, 2.25rem);
+    letter-spacing: -0.035em;
+    margin-bottom: 0.375rem;
+  }
+
+  h2 {
+    font-size: 1.125rem;
+    letter-spacing: -0.015em;
+  }
+
+  p,
+  small,
+  footer span {
+    color: var(--text-muted);
   }
 
   .setup-sections {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--surface-raised);
+    box-shadow: var(--panel-shadow);
   }
 
-  .setup-sections section {
+  section {
     display: grid;
     align-content: start;
     gap: 0.85rem;
-    padding: 1rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    background: var(--surface-raised);
-  }
-
-  .setup-sections section > header {
-    display: flex;
-    gap: 0.7rem;
-  }
-
-  .setup-sections section > header > span {
-    display: grid;
-    width: 1.75rem;
-    height: 1.75rem;
-    flex: 0 0 auto;
-    place-items: center;
-    border-radius: 50%;
-    font-size: 0.75rem;
-    font-weight: 800;
-    color: var(--on-action);
-    background: var(--action);
-  }
-
-  .setup-sections section > header > div {
-    display: grid;
-    gap: 0.2rem;
   }
 
   .printer-setup-section {
     grid-column: 1 / -1;
+    border-top: 1px solid var(--hairline);
+    padding-top: 1.25rem;
+  }
+
+  .printer-setup-section p {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
   }
 
   .setup-choice-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.55rem;
+    gap: 0.625rem;
   }
 
   .setup-choice-grid label {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
-    min-width: 0;
-    padding: 0.75rem;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.875rem;
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
     cursor: pointer;
   }
 
   .setup-choice-grid label:has(input:checked) {
-    border-color: var(--accent);
-    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--orca) 48%, var(--line));
+    background: color-mix(in oklch, var(--orca) 6%, var(--surface-raised));
+  }
+
+  .setup-choice-grid label:hover:has(input:enabled) {
+    border-color: var(--orca);
+  }
+
+  .setup-choice-grid label:has(input:disabled) {
+    cursor: not-allowed;
+    color: var(--text-muted);
+    background: var(--surface);
   }
 
   .setup-choice-grid span {
     display: grid;
     gap: 0.15rem;
     min-width: 0;
-  }
-
-  .setup-choice-grid small {
-    color: var(--text-muted);
-  }
-
-  .setup-validation {
-    padding: 0.6rem 0.7rem;
-    border-radius: var(--radius-sm);
-    color: var(--warning-strong);
-    background: var(--warning-soft);
+    overflow-wrap: anywhere;
   }
 
   footer {
@@ -393,58 +343,69 @@
     justify-content: space-between;
     gap: 1rem;
     position: sticky;
-    bottom: 0.75rem;
-    padding: 0.8rem 1rem;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-lg);
-    background: var(--surface-raised);
-    box-shadow: var(--shadow-lg);
+    bottom: 0;
+    padding: 1.125rem 1.5rem;
+    border-top: 1px solid var(--hairline);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--panel-shadow);
   }
 
-  footer p {
-    margin: 0;
-    color: var(--text-muted);
+  footer div {
+    display: grid;
+    gap: 0.125rem;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ready {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--accent-strong);
   }
 
   footer button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding-inline: 1.125rem;
+    font-size: 0.875rem;
+    flex: none;
   }
 
-  @media (max-width: 46rem) {
-    .first-run-setup {
-      width: min(100% - 1rem, 70rem);
-      margin-top: 0.5rem;
-    }
-
-    .first-run-hero,
+  @media (max-width: 54rem) {
     .setup-sections {
       grid-template-columns: 1fr;
     }
 
-    .setup-route-mark {
-      display: none;
-    }
-
-    .printer-setup-section {
-      grid-column: auto;
+    .first-run-hero {
+      padding-inline: 0;
     }
   }
 
-  @media (max-width: 24rem) {
-    .setup-choice-grid {
-      grid-template-columns: 1fr;
+  @media (max-width: 34rem) {
+    .first-run-setup {
+      width: calc(100% - 1rem);
+    }
+
+    .first-run-hero img {
+      display: none;
+    }
+
+    .setup-sections,
+    footer {
+      padding: 1rem;
+      gap: 1rem;
     }
 
     footer {
       align-items: stretch;
       flex-direction: column;
     }
+  }
 
-    footer button {
-      justify-content: center;
-      width: 100%;
+  @media (max-width: 25rem) {
+    .setup-choice-grid {
+      grid-template-columns: 1fr;
     }
   }
 </style>

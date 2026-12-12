@@ -2,7 +2,9 @@
 
 All notable changes to Spool Ledger (Bambu Filament Migrator) are recorded here. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-12
+
+The redesigned workspace is available for Windows x64, with a universal macOS alpha for testing.
 
 ### Added
 
@@ -13,17 +15,24 @@ All notable changes to Spool Ledger (Bambu Filament Migrator) are recorded here.
 
 ### Changed
 
+- First-run setup groups the source apps, profile types and default nozzle sizes. The three workspace steps share a horizontal header and use the full panel width.
+- Review can jump to the first blocked operation. Run results keep local creation, Bambu loading, cloud IDs and the operator’s AMS check separate.
 - New sage light theme and lifted charcoal dark theme. The title bar, step spines, step headers, and the run rail header stay dark in both themes.
 - The workspace is a three-step accordion: **Filament profiles**, **Naming**, and **Printers & nozzles**. **Continue** walks the steps, and the last step builds the plan.
 - The theme control is one button that cycles Automatic, then the opposite theme, then the remaining one.
-- Source, manufacturer, compatible printer, and migration status filters are checklists where every value starts checked. Family and variant filters, active filter chips, Reset, and **Select visible** are gone.
+- Source, manufacturer, compatible printer, and migration status filters are checklists where every value starts checked. Use **Reset filters** to see all presets again without losing your selection.
 - Source folders and discovery refresh moved into the **Catalog** menu at the bottom of the filament picker.
 - Naming uses two columns, and printers appear as a card grid.
 - The **Setup** and **Run & evidence** tabs are now **Workspace** and **Run & verify**.
 
+### Fixed
+
+- A synchronization timeout now stays visible even when the monitor sends a final timestamp. Retrying uses the current run.
+- Long filter menus scroll inside the window. Narrow windows keep the material cards and controls accessible.
+
 ## [1.0.0] - 2026-09-29
 
-First stable release for Windows x64.
+Tagged build. The macOS job was cancelled and no v1.0.0 installers were published.
 
 ### Added
 
@@ -66,5 +75,6 @@ First public beta.
 - Restore only transaction-owned files whose current hashes still match the recorded run.
 - Unsigned Windows x64 packages and an unsigned, unnotarized macOS alpha preview.
 
+[1.1.0]: https://github.com/RemindZ/Spool-Ledger/releases/tag/v1.1.0
 [1.0.0]: https://github.com/RemindZ/Spool-Ledger/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/RemindZ/Spool-Ledger/releases/tag/v0.9.0

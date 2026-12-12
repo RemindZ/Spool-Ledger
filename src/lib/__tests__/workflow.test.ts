@@ -392,6 +392,105 @@ describe("workflow panels", () => {
     expect(onDecision).toHaveBeenCalledWith("op-1", "update");
   });
 
+  it("jumps to the first blocked decision with the target and reason announced", async () => {
+    const { rerender } = render(PlanTable, {
+      props: {
+        plan: {
+          ...plan,
+          operations: [
+            {
+              ...plan.operations[0],
+              id: "other",
+              action: "skip",
+              conflict: null,
+            },
+            ...plan.operations,
+          ],
+        },
+      },
+    });
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Review 1 blocked row" }),
+    );
+    const decision = screen.getByRole("combobox");
+    expect(decision).toHaveFocus();
+    expect(decision).toHaveAccessibleDescription(
+      "Bambu Lab H2C 0.4 nozzle Existing settings differ",
+    );
+    await rerender({
+      plan: {
+        ...plan,
+        operations: [{ ...plan.operations[0], action: "skip", conflict: null }],
+      },
+    });
+    expect(
+      screen.queryByRole("button", { name: /blocked row/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("only records the pending cloud IDs after the operator confirms the listed targets", async () => {
+    HTMLDialogElement.prototype.showModal = function () {
+      this.setAttribute("open", "");
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.removeAttribute("open");
+    };
+    const onVerify = vi.fn();
+    const operation = {
+      ...plan.operations[0],
+      action: "create" as const,
+      conflict: null,
+    };
+    render(RunProgress, {
+      props: {
+        plan: {
+          ...plan,
+          operations: [
+            operation,
+            { ...operation, id: "op-2", printer_preset_name: "Other nozzle" },
+            {
+              ...operation,
+              id: "op-3",
+              action: "skip",
+              printer_preset_name: "Skipped nozzle",
+            },
+          ],
+        },
+        running: false,
+        progress: {
+          "op-1": { evidence: "cloud_id_assigned", state: "cloud_id_assigned" },
+          "op-2": { evidence: "loaded_by_bambu", state: "loaded_by_bambu" },
+          "op-3": { evidence: "cloud_id_assigned", state: "cloud_id_assigned" },
+        },
+        onVerify,
+      },
+    });
+    const start = screen.getByRole("button", {
+      name: "Record AMS verification",
+    });
+    expect(screen.getByText("Skipped")).toBeInTheDocument();
+    expect(
+      screen
+        .getByText("1 / 2 IDs assigned")
+        .closest("li")
+        ?.style.getPropertyValue("--fraction"),
+    ).toBe("0.5");
+    await fireEvent.click(start);
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent(operation.ams_name);
+    expect(dialog).toHaveTextContent(operation.printer_preset_name);
+    expect(dialog).not.toHaveTextContent(/Other nozzle|Skipped nozzle/);
+    await fireEvent.click(
+      within(dialog).getByRole("button", { name: "Cancel" }),
+    );
+    expect(onVerify).not.toHaveBeenCalled();
+    await fireEvent.click(start);
+    await fireEvent.click(
+      screen.getByRole("button", { name: "I checked every target" }),
+    );
+    expect(onVerify).toHaveBeenCalledWith(["op-1"]);
+  });
+
   it("reports exact evidence counts without claiming AMS verification", () => {
     const executablePlan: MigrationPlan = {
       ...plan,
@@ -495,6 +594,8 @@ describe("workflow panels", () => {
         "Each level is recorded separately. Only you can confirm AMS visibility.",
       ),
     ).toBeInTheDocument();
+    expect(screen.queryAllByText(/0 \/ 0/)).toHaveLength(0);
+    expect(screen.getByText("Your check in the AMS view")).toBeInTheDocument();
   });
 
   const localResult = {

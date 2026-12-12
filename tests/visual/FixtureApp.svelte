@@ -17,6 +17,7 @@
   import TargetPanel from "../../src/lib/components/TargetPanel.svelte";
   import UpdateNotice from "../../src/lib/components/UpdateNotice.svelte";
   import { runRail, type PhaseMark } from "../../src/lib/run-rail";
+  import { withValue } from "../../src/lib/picker";
   import { defaultFilters, type OperationProgress } from "../../src/lib/state";
   import { STEP_IDS, WORKSPACE_STEPS } from "../../src/lib/steps";
   import type {
@@ -61,7 +62,7 @@
     ["update", "23 Update available"],
   ] as const;
   const query = new URLSearchParams(location.search);
-  let state = $state(query.get("state") ?? "ready");
+  const scene = query.get("state") ?? "ready";
   const theme = query.get("theme") === "dark" ? "dark" : "light";
   document.documentElement.dataset.theme = theme;
 
@@ -96,13 +97,13 @@
   }
 
   const sources: CatalogSource[] = [
-    synthetic("Fiberlogy", "Easy PLA Satin", "PLA", "Standard"),
-    synthetic("Overture", "PLA", "PLA", "Standard"),
+    synthetic("Luma", "Easy PLA Satin", "PLA", "Standard"),
+    synthetic("Mistral", "PLA", "PLA", "Standard"),
     synthetic("Northstar", "PLA Aurora", "PLA", "Standard"),
-    synthetic("Fiberlogy", "PLA Matte", "PLA", "Matte"),
+    synthetic("Luma", "PLA Matte", "PLA", "Matte"),
     {
       ...synthetic(
-        "Overture",
+        "Mistral",
         "Matte PLA",
         "PLA",
         "Matte",
@@ -113,14 +114,14 @@
       warnings: ["Existing destination settings differ"],
     },
     synthetic("Northstar", "PLA Matte", "PLA", "Matte", "bambu_studio"),
-    synthetic("Fiberlogy", "Silk PLA", "PLA", "Silk"),
-    synthetic("Overture", "Silk PLA", "PLA", "Silk"),
-    synthetic("Overture", "Rapid PLA", "PLA", "High speed"),
+    synthetic("Luma", "Silk PLA", "PLA", "Silk"),
+    synthetic("Mistral", "Silk PLA", "PLA", "Silk"),
+    synthetic("Mistral", "Rapid PLA", "PLA", "High speed"),
     synthetic("Northstar", "PLA HS", "PLA", "High speed", "bambu_studio"),
-    synthetic("Fiberlogy", "Easy PETG", "PETG", "Standard"),
-    synthetic("Overture", "PETG", "PETG", "Standard"),
+    synthetic("Luma", "Easy PETG", "PETG", "Standard"),
+    synthetic("Mistral", "PETG", "PETG", "Standard"),
     synthetic(
-      "Overture",
+      "Mistral",
       "PETG HS",
       "PETG",
       "High speed",
@@ -128,23 +129,23 @@
       "user_custom",
     ),
     synthetic("Northstar", "PETG-CF", "PETG", "Carbon fiber", "bambu_studio"),
-    synthetic("Fiberlogy", "PCTG", "PCTG", "Standard"),
-    synthetic("Overture", "ABS", "ABS", "Standard"),
-    synthetic("Fiberlogy", "ABS", "ABS", "Standard"),
+    synthetic("Luma", "PCTG", "PCTG", "Standard"),
+    synthetic("Mistral", "ABS", "ABS", "Standard"),
+    synthetic("Luma", "ABS", "ABS", "Standard"),
     synthetic("Northstar", "ABS-GF", "ABS", "Glass fiber", "bambu_studio"),
-    synthetic("Overture", "ASA", "ASA", "Standard"),
-    synthetic("Fiberlogy", "ASA", "ASA", "Standard"),
-    synthetic("Overture", "TPU 95A", "TPU", "Shore 95A"),
+    synthetic("Mistral", "ASA", "ASA", "Standard"),
+    synthetic("Luma", "ASA", "ASA", "Standard"),
+    synthetic("Mistral", "TPU 95A", "TPU", "Shore 95A"),
     synthetic("Northstar", "TPU for AMS", "TPU", "For AMS", "bambu_studio"),
-    synthetic("Fiberlogy", "PA12-CF", "PA", "Carbon fiber"),
+    synthetic("Luma", "PA12-CF", "PA", "Carbon fiber"),
     synthetic("Northstar", "PA6-GF", "PA", "Glass fiber", "bambu_studio"),
-    synthetic("Overture", "PC", "PC", "Standard"),
+    synthetic("Mistral", "PC", "PC", "Standard"),
   ];
-  const selectedSources = new Set([
-    sources[0].id,
-    sources[3].id,
-    sources[11].id,
-  ]);
+  const tour = query.has("tour");
+  let filters = $state(defaultFilters());
+  let selectedSources = $state(
+    new Set(tour ? [] : [sources[0].id, sources[3].id, sources[11].id]),
+  );
 
   const printers: PrinterTarget[] = [
     {
@@ -191,12 +192,12 @@
     platform: "windows",
     accounts: [
       {
-        id: "fixture-account",
+        id: "Studio",
         eligibility: "eligible",
         filament_profile_count: 8,
       },
       {
-        id: "fixture-backup",
+        id: "Archive",
         eligibility: "backup",
         filament_profile_count: 31,
       },
@@ -213,7 +214,7 @@
       source_id: sources[0].id,
       source_name: sources[0].name,
       preset_name: `Easy PLA Satin - H2C ${nozzle}`,
-      ams_name: "Fiberlogy PLA Easy PLA Satin",
+      ams_name: "Luma PLA Easy PLA Satin",
       filament_id: `fixture-filament-${nozzle}`,
       printer_id: printers[0].id,
       printer_name: printers[0].name,
@@ -224,7 +225,7 @@
       material_settings_fingerprint: `fixture-material-${nozzle}`,
       precondition_fingerprint: null,
       identity_fingerprint: {
-        name: "fiberlogy pla easy pla satin",
+        name: "luma pla easy pla satin",
         printer: `bambu lab h2c ${nozzle} nozzle`,
         nozzle,
       },
@@ -236,17 +237,38 @@
     };
   }
 
+  const example = sources.slice(0, 3).flatMap((source, index) =>
+    ["0.4", "0.6"].map((nozzle) => {
+      const product = source.name.slice(source.vendor.length + 1);
+      return {
+        ...operation(
+          `demo-${index}-${nozzle}`,
+          nozzle === "0.4" ? "create" : "add_target",
+          nozzle,
+        ),
+        source_id: source.id,
+        source_name: source.name,
+        preset_name: `${product} - H2C ${nozzle}`,
+        ams_name: source.name,
+        filament_id: `demo-${index + 1}`,
+      };
+    }),
+  );
   const plan: MigrationPlan = {
     id: "fixture-plan-2026-08-21",
-    operations: [
-      operation("fixture-op-create", "create", "0.2"),
-      operation("fixture-op-target", "add_target", "0.4"),
-      operation("fixture-op-skip", "skip", "0.6"),
-      operation("fixture-op-block", "block", "0.8"),
-    ],
+    operations: tour
+      ? example
+      : [
+          operation("fixture-op-create", "create", "0.2"),
+          operation("fixture-op-target", "add_target", "0.4"),
+          operation("fixture-op-skip", "skip", "0.6"),
+          ...(scene === "conflict"
+            ? [operation("fixture-op-block", "block", "0.8")]
+            : []),
+        ],
   };
   const conflictDecisions: ConflictDecision[] =
-    state === "conflict"
+    scene === "conflict"
       ? [
           {
             source_id: sources[0].id,
@@ -259,11 +281,11 @@
   const result = {
     run_id: "fixture-run-2026-08-21",
     plan_id: plan.id,
-    committed_files: 6,
-    created_files: 4,
-    updated_files: 2,
+    committed_files: tour ? 18 : 6,
+    created_files: tour ? 18 : 4,
+    updated_files: tour ? 0 : 2,
     deleted_files: 0,
-    skipped_operations: 1,
+    skipped_operations: tour ? 0 : 1,
     backup_sha256:
       "4ae91dbcb7c65eff3b276ac29a01360d5d33905fcfd3944ed83ac356516785ed",
     backup_file_count: 6,
@@ -272,14 +294,14 @@
   const restorePreview = {
     paths: [
       {
-        path: "fixture/account/filament/Fiberlogy Easy PLA Satin.json",
+        path: "fixture/account/filament/Luma Easy PLA Satin.json",
         action: "create" as const,
         safe_to_restore: true,
         current_sha256: "b7c65eff3b276ac29a01360d5d33905f",
         expected_committed_sha256: "b7c65eff3b276ac29a01360d5d33905f",
       },
       {
-        path: "fixture/account/filament/base/Fiberlogy Easy PLA Satin.info",
+        path: "fixture/account/filament/base/Luma Easy PLA Satin.info",
         action: "update" as const,
         safe_to_restore: false,
         current_sha256: "operator-change",
@@ -287,9 +309,12 @@
       },
     ],
   };
-  const selectedNozzles = {
-    "official:H2C": new Set(["0.4", "0.6"]),
-  };
+  let selectedNozzles = $state<Record<string, Set<string>>>({
+    "official:H2C": new Set(tour ? ["0.4"] : ["0.4", "0.6"]),
+  });
+  const targets = $derived(
+    Object.values(selectedNozzles).reduce((sum, set) => sum + set.size, 0),
+  );
   const dependencyIssue = {
     id: "fixture-pet-cf-h2c",
     expected_name: "Generic PET-CF @BBL H2C",
@@ -298,8 +323,8 @@
     printer_name: "Bambu Lab H2C",
     nozzle: "0.4",
     affected_sources: [
-      { id: "fixture:elegoo-pet-cf", name: "Elegoo PET-CF" },
-      { id: "fixture:other-pet-cf", name: "Fiberlogy PET-CF" },
+      { id: "fixture:fable-pet-cf", name: "Fable PET-CF" },
+      { id: "fixture:other-pet-cf", name: "Luma PET-CF" },
     ],
     installed_candidates: [
       { profile_name: "Bambu PET-CF @BBL H2C", recommended: true },
@@ -330,14 +355,16 @@
     "artwork-fallback",
     "update",
   ];
-  const step = ["naming"].includes(state)
-    ? 1
-    : ["printers", "manager", "artwork-fallback"].includes(state)
-      ? 2
-      : 0;
-  const synced = ["timeout", "cloud", "ams"].includes(state);
+  let step = $state(
+    ["naming"].includes(scene)
+      ? 1
+      : ["printers", "manager", "artwork-fallback"].includes(scene)
+        ? 2
+        : 0,
+  );
+  const synced = ["timeout", "cloud", "ams"].includes(scene);
   const committed = ["monitoring", ...["timeout", "cloud", "ams"]].includes(
-    state,
+    scene,
   );
 
   // Fixture phase starts in milliseconds; they label a synthetic run only.
@@ -355,11 +382,11 @@
   )
     .slice(
       0,
-      state === "run-idle"
+      scene === "run-idle"
         ? 0
-        : state === "execution"
+        : scene === "execution"
           ? 5
-          : state === "commit-failed"
+          : scene === "commit-failed"
             ? 6
             : 8,
     )
@@ -372,40 +399,36 @@
           ["finished", 9480],
         ] as const
       )
-        .slice(0, synced && state !== "timeout" ? 3 : 2)
+        .slice(0, synced ? 3 : 2)
         .map(([phase, elapsed_ms]) => ({ phase, elapsed_ms }))
     : [];
   const rail = runRail({
     local: localTimeline,
     sync: syncTimeline,
-    executing: state === "execution",
-    localFailed: state === "commit-failed",
-    syncing: state === "monitoring",
+    executing: scene === "execution",
+    localFailed: scene === "commit-failed",
+    syncing: scene === "monitoring",
     syncExpected: true,
-    syncStopped: state === "timeout",
+    syncStopped: scene === "timeout",
   });
   const fixtureSynchronization: SyncResult | null = synced
     ? {
-        timed_out: state === "timeout",
+        timed_out: scene === "timeout",
         highest_evidence:
-          state === "timeout"
-            ? "created_local"
-            : state === "ams"
-              ? "ams_verified"
-              : "cloud_id_assigned",
+          scene === "timeout" ? "created_local" : "cloud_id_assigned",
         observations: [],
       }
     : null;
   const evidence: EvidenceLevel =
-    state === "ams"
+    scene === "ams"
       ? "ams_verified"
-      : state === "cloud"
+      : scene === "cloud"
         ? "cloud_id_assigned"
-        : state === "monitoring"
+        : scene === "monitoring" && !tour
           ? "loaded_by_bambu"
           : "created_local";
   const fixtureProgress: Record<string, OperationProgress> =
-    state === "run-idle" || state === "execution" || state === "commit-failed"
+    scene === "run-idle" || scene === "execution" || scene === "commit-failed"
       ? {}
       : Object.fromEntries(
           plan.operations
@@ -423,12 +446,12 @@
   }
 
   onMount(() => {
-    if (state === "naming") {
+    if (scene === "naming") {
       document
         .querySelector<HTMLDetailsElement>(".advanced-rules")
         ?.setAttribute("open", "");
     }
-    if (state === "manufacturer-menu") {
+    if (scene === "manufacturer-menu") {
       document
         .querySelector<HTMLDetailsElement>("details.vendor-menu")
         ?.setAttribute("open", "");
@@ -440,7 +463,7 @@
   <label>
     Visual state
     <select
-      value={state}
+      value={scene}
       onchange={(event) => chooseState(event.currentTarget.value)}
     >
       {#each states as item (item[0])}
@@ -451,7 +474,7 @@
 </div>
 
 <div class="app-frame">
-  {#if state === "initial" || state === "setup"}
+  {#if scene === "initial" || scene === "setup"}
     <header class="boot-brand">
       <img
         class="boot-brand-lockup"
@@ -460,36 +483,36 @@
       />
     </header>
   {/if}
-  {#if state !== "initial" && state !== "setup"}
+  {#if scene !== "initial" && scene !== "setup"}
     <AppChrome
-      discovery={state === "no-account"
+      discovery={scene === "no-account"
         ? {
             ...discovery,
             accounts: [
               {
-                id: "fixture-backup",
+                id: "Archive",
                 eligibility: "backup",
                 filament_profile_count: 31,
               },
             ],
           }
         : discovery}
-      selectedAccountId={state === "no-account" ? null : "fixture-account"}
+      selectedAccountId={scene === "no-account" ? null : "Studio"}
       {theme}
-      activeView={state === "plan" || state === "conflict"
+      activeView={scene === "plan" || scene === "conflict"
         ? "plan"
-        : state === "restore"
+        : scene === "restore"
           ? "restore"
-          : runStates.includes(state)
+          : runStates.includes(scene)
             ? "activity"
             : "setup"}
-      planCount={plan.operations.length}
+      planCount={workspaceStates.includes(scene) ? 0 : plan.operations.length}
       onAccountChanged={() => {}}
       onThemeChanged={() => {}}
     />
   {/if}
 
-  {#if state === "initial"}
+  {#if scene === "initial"}
     <main class="catalog-load-state">
       <div class="catalog-load-card">
         <span class="scan-spool" aria-hidden="true">
@@ -522,7 +545,7 @@
         <p>No profile files are changed while this inventory is built.</p>
       </div>
     </main>
-  {:else if state === "setup"}
+  {:else if scene === "setup"}
     <FirstRunSetup
       catalogId="fixture-targets"
       {sources}
@@ -531,7 +554,7 @@
     />
   {:else}
     <main class="workspace-shell">
-      {#if state === "no-account"}
+      {#if scene === "no-account"}
         <div class="view-empty">
           <h2>No eligible destination account</h2>
           <p>
@@ -539,7 +562,7 @@
             eligible for local migration.
           </p>
         </div>
-      {:else if workspaceStates.includes(state)}
+      {:else if workspaceStates.includes(scene)}
         <div class="workspace-view setup-view">
           <h1 class="sr-only">Migration workspace</h1>
           <div class="route-shell" aria-label="Migration setup steps">
@@ -554,18 +577,29 @@
               unit="selected"
               open={step === 0}
               done={step > 0}
-              onOpen={() => {}}
+              onOpen={() => (step = 0)}
             >
               <FilamentPicker
                 {sources}
-                filters={defaultFilters()}
+                {filters}
                 selectedIds={selectedSources}
-                initialPath={state === "presets" ? ["PLA", "Matte"] : []}
+                initialPath={scene === "presets" ? ["PLA", "Matte"] : []}
                 {discovery}
-                onFiltersChanged={() => {}}
-                onToggle={() => {}}
-                onSelect={() => {}}
-                onClearSelection={() => {}}
+                onFiltersChanged={(changes) =>
+                  (filters = { ...filters, ...changes })}
+                onToggle={(id) =>
+                  (selectedSources = withValue(
+                    selectedSources,
+                    id,
+                    !selectedSources.has(id),
+                  ))}
+                onSelect={(ids, checked) =>
+                  (selectedSources = new Set(
+                    checked
+                      ? [...selectedSources, ...ids]
+                      : [...selectedSources].filter((id) => !ids.includes(id)),
+                  ))}
+                onClearSelection={() => (selectedSources = new Set())}
                 onSavePreset={() => {}}
                 onLoadPreset={() => {}}
                 onDeletePreset={() => {}}
@@ -585,18 +619,20 @@
               unit="outputs"
               open={step === 1}
               done={step > 1}
-              onOpen={() => {}}
+              onOpen={() => (step = 1)}
             >
               <NamingPanel
-                presetTemplate={"{clean_name} - {printer_code}"}
-                amsTemplate={"{vendor} {material} {clean_name}"}
+                presetTemplate={"{clean_name} - {printer_code} {nozzle}"}
+                amsTemplate={tour
+                  ? "{vendor} {clean_name}"
+                  : "{vendor} {material} {clean_name}"}
                 presetRules={[]}
-                amsRules={state === "naming"
+                amsRules={scene === "naming"
                   ? [
                       {
                         id: "fixture-rule",
                         kind: "wildcard",
-                        pattern: "Fiberlogy PLA *",
+                        pattern: "Luma PLA *",
                         replacement: "$1",
                         case_sensitive: false,
                         condition: null,
@@ -604,13 +640,16 @@
                     ]
                   : []}
                 preview={{
-                  preset_before: "Easy PLA Satin - H2C",
-                  preset_name: "Easy PLA Satin - H2C",
-                  ams_before: "Fiberlogy PLA Easy PLA Satin",
-                  ams_name:
-                    state === "naming"
+                  preset_before: "Easy PLA Satin - H2C 0.4",
+                  preset_name: "Easy PLA Satin - H2C 0.4",
+                  ams_before: tour
+                    ? sources[0].name
+                    : "Luma PLA Easy PLA Satin",
+                  ams_name: tour
+                    ? sources[0].name
+                    : scene === "naming"
                       ? "Easy PLA Satin"
-                      : "Fiberlogy PLA Easy PLA Satin",
+                      : "Luma PLA Easy PLA Satin",
                 }}
                 previewSubject={`${sources[0].name} on Bambu Lab H2C 0.4 mm`}
                 onTemplatesChanged={() => {}}
@@ -623,15 +662,15 @@
               title={WORKSPACE_STEPS[2].title}
               description={WORKSPACE_STEPS[2].description}
               icon={WORKSPACE_STEPS[2].icon}
-              count={2}
-              unit="targets"
+              count={targets}
+              unit={targets === 1 ? "target" : "targets"}
               open={step === 2}
               done={false}
-              onOpen={() => {}}
+              onOpen={() => (step = 2)}
             >
               <TargetPanel
                 catalogId="fixture-targets"
-                printers={state === "artwork-fallback"
+                printers={scene === "artwork-fallback"
                   ? printers.map((printer) => ({
                       ...printer,
                       artwork_available: true,
@@ -640,8 +679,19 @@
                 enabledPrinterIds={enabledPrinters}
                 {selectedNozzles}
                 onManage={() => {}}
-                onNozzleToggle={() => {}}
-                onSelectAll={() => {}}
+                onNozzleToggle={(id, d) => {
+                  const current = selectedNozzles[id] ?? new Set<string>();
+                  selectedNozzles[id] = withValue(current, d, !current.has(d));
+                }}
+                onSelectAll={(id, all) =>
+                  (selectedNozzles[id] = new Set(
+                    all
+                      ? printers
+                          .find((p) => p.id === id)
+                          ?.nozzles.filter((n) => n.supported)
+                          .map((n) => n.diameter)
+                      : [],
+                  ))}
               />
             </StepRail>
           </div>
@@ -649,15 +699,22 @@
             {step}
             steps={WORKSPACE_STEPS}
             sources={selectedSources.size}
-            targets={2}
+            {targets}
             outputs={2}
-            ready={true}
-            readinessLabel={step === 2 ? "Ready to build" : "Ready to continue"}
-            onBack={() => {}}
-            onContinue={() => {}}
+            ready={step === 1 ||
+              (selectedSources.size > 0 && (step === 0 || targets > 0))}
+            readinessLabel={step !== 1 && !selectedSources.size
+              ? "Select a preset"
+              : step === 2 && !targets
+                ? "Select hardware"
+                : step === 2
+                  ? "Ready to build"
+                  : "Ready to continue"}
+            onBack={() => step--}
+            onContinue={() => (step < 2 ? step++ : chooseState("plan"))}
           />
         </div>
-      {:else if state === "plan" || state === "conflict"}
+      {:else if scene === "plan" || scene === "conflict"}
         <div class="workspace-view">
           <PlanTable
             {plan}
@@ -669,16 +726,18 @@
             <div>
               <strong>Frozen plan <code>{plan.id}</code></strong>
               <p>
-                Local generation cannot guarantee cloud persistence or AMS
-                visibility.
+                This writes local files. Bambu Studio handles sync. Check the
+                AMS separately.
               </p>
             </div>
-            <button class="primary-button" type="button" disabled
-              >Commit migration</button
+            <button
+              class="primary-button"
+              type="button"
+              disabled={scene === "conflict"}>Commit migration</button
             >
           </div>
         </div>
-      {:else if state === "restore"}
+      {:else if scene === "restore"}
         <div class="workspace-view document-view">
           <RestorePanel
             {result}
@@ -690,27 +749,26 @@
       {:else}
         <div id="activity-view" class="workspace-view document-view">
           <div class="section-head">
-            <h2>Follow every step</h2>
-            <p>Local execution and cloud-facing evidence stay separate.</p>
+            <h2>Run & verify</h2>
           </div>
           <div class="run-layout">
             <RunRail {rail} />
             <div class="run-main">
               <RunStatus
                 result={committed ? result : null}
-                executing={state === "execution"}
-                localError={state === "commit-failed"
+                executing={scene === "execution"}
+                localError={scene === "commit-failed"
                   ? "Committing the staged files failed. The journal restored every changed path."
                   : null}
                 synchronization={fixtureSynchronization}
-                syncing={state === "monitoring"}
+                syncing={scene === "monitoring"}
                 onRetrySync={() => {}}
                 onOpenRestore={() => {}}
               />
               <RunProgress
-                plan={state === "run-idle" ? null : plan}
-                running={state === "execution" || state === "monitoring"}
-                cancellable={state === "monitoring"}
+                plan={scene === "run-idle" ? null : plan}
+                running={scene === "execution" || scene === "monitoring"}
+                cancellable={scene === "monitoring"}
                 progress={fixtureProgress}
               />
               {#if synced}<ResultSummary
@@ -724,7 +782,7 @@
       {/if}
     </main>
 
-    {#if state === "update"}
+    {#if scene === "update"}
       <UpdateNotice
         update={{
           status: "available",
@@ -739,7 +797,7 @@
       />
     {/if}
 
-    {#if state === "manager"}
+    {#if scene === "manager"}
       <PrinterManagerDialog
         open={true}
         catalogId="fixture-targets"
@@ -751,7 +809,7 @@
       />
     {/if}
 
-    {#if state === "dependency"}
+    {#if scene === "dependency"}
       <PlanDependencyDialog
         open={true}
         issues={[dependencyIssue]}

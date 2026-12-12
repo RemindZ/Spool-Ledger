@@ -1,6 +1,13 @@
 # AI and media disclosure
 
-## Primary promo
+## Product tour and vertical film
+
+- The 32-second landscape tour and 16-second portrait film use Spool Ledger’s Svelte components in a synthetic browser workspace. The selection, naming menu and nozzle interactions run in that workspace. The plan and local run are separate illustrative states. No installed profiles, account data, Bambu Studio automation or cloud operations were used.
+- An original Blender model supplies the spinning spools and the app’s decorative material illustration. The logo uses the supplied `public/spool-ledger-lockup-transparent.png` unchanged. The animated lines, framing, typography and transitions were composed for these films.
+- “First Layer” is an original score synthesized for the edit at 120 beats per minute. Its instruments and interface sounds were generated with Python and NumPy. There is no narration or sampled third-party music.
+- The model, animation, score and edit were created with AI assistance. The posters and animated preview come from this production.
+
+## Earlier promos
 
 - V1 and V2 narration were generated with ElevenLabs using voice ID `dXtC3XhB9GtPusIpNtQx`.
 - The instrumental score was generated with ElevenLabs Music and reused in V2.
@@ -45,11 +52,9 @@
 - Local account identifiers and filesystem paths are hidden.
 - The run proves local creation, Bambu Studio loading, and unique cloud IDs. AMS verification remains pending.
 
-## First-run setup screenshot
+## Current screenshots
 
-- `docs/screenshots/setup-workspace.png` is captured from the actual v0.9.0 Windows desktop application, not the browser fixture.
-- The image shows read-only installed profile discovery and real installed printer artwork. No migration was performed, and protected profile hashes were unchanged before and after capture.
-- The native application window was captured directly; only its transparent outer resize borders were cropped away. No controls, counts, or artwork were composited or fabricated.
+The setup, workspace, plan, run and restore screenshots come from the same synthetic visual fixture. The setup screenshot replaces the older v0.9.0 native capture. The fixture uses sample catalogs and the app’s built-in printer artwork fallback.
 
 ## README header
 

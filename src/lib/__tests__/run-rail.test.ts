@@ -157,6 +157,24 @@ describe("run rail", () => {
     expect(rail.summary).toBe("Stopped · 2.4 s");
   });
 
+  it("a finished monitoring timestamp does not override a reported timeout", () => {
+    const rail = runRail(
+      input({
+        local: [...localDone],
+        syncStopped: true,
+        sync: [
+          { phase: "launching", elapsed_ms: 0 },
+          { phase: "monitoring", elapsed_ms: 800 },
+          { phase: "finished", elapsed_ms: 3800 },
+        ],
+      }),
+    );
+    expect(rail.steps[8].state).toBe("stopped");
+    expect(rail.steps[8].durationMs).toBeNull();
+    expect(rail.stopped).toBe(true);
+    expect(rail.summary).toBe("Stopped · 5.7 s");
+  });
+
   it("formats durations in seconds with one decimal", () => {
     expect(formatSeconds(0)).toBe("0.0 s");
     expect(formatSeconds(4730)).toBe("4.7 s");

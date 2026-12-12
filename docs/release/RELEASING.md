@@ -20,7 +20,7 @@ The acceptance workflow never runs on a pull request or push, cannot mutate a re
 - Remove each platform row's `pending` field and set `release_enabled` to `true` only after its evidence document is complete.
 - Keep Linux absent from the release matrix.
 
-The owner authorized macOS alpha preview distribution with incomplete detailed human acceptance records for v0.9.0 and v1.0.0. Keep `release_enabled: false` and the pending evidence visible. `alpha_preview_tag` names the one tag the exception covers, the contract accepts only owner-approved tags, and it applies only when the contract receives `--alpha-preview`. A later version needs a new explicit owner approval. The exception does not establish full Mac support. Release notes must identify the Mac alpha and request testing feedback.
+The owner authorized macOS alpha preview distribution with incomplete detailed human acceptance records for v0.9.0, v1.0.0 and v1.1.0. Keep `release_enabled: false` and the pending evidence visible. `alpha_preview_tag` names the one tag the exception covers, the contract accepts only owner-approved tags, and it applies only when the contract receives `--alpha-preview`. A later version needs a new explicit owner approval. The exception does not establish full Mac support. Release notes must identify the Mac alpha and request testing feedback.
 
 ## 2. Prepare the version
 
@@ -41,19 +41,19 @@ npm run format:check
 npm run build
 npm run visual:check
 npm run release:check
-npm run release:contract -- --tag v1.0.0 --alpha-preview
+npm run release:contract -- --tag v1.1.0 --alpha-preview
 npm audit
 cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
 cargo test --manifest-path src-tauri/Cargo.toml --all-targets
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --all-features -- -D warnings
 ```
 
-Replace `v1.0.0` with the prepared version, and pass `--alpha-preview` only for an owner-approved macOS alpha tag. A disabled platform without an applicable explicit preview exception, missing evidence file, unexpected platform, or version mismatch must fail before release work begins.
+Replace `v1.1.0` with the prepared version, and pass `--alpha-preview` only for an owner-approved macOS alpha tag. A disabled platform without an applicable explicit preview exception, missing evidence file, unexpected platform, or version mismatch must fail before release work begins.
 
 ## 3. Protect and tag the accepted commit
 
 1. Merge the verified release commit to protected `main` under a separate explicit approval.
-2. Confirm the MacBook runner is online with labels `self-hosted`, `macOS`, `ARM64`, and `spool-ledger-release`.
+2. For v1.1.0, confirm the release job uses GitHub’s Apple Silicon `macos-15` image. For other tags, confirm the MacBook runner is online with labels `self-hosted`, `macOS`, `ARM64`, and `spool-ledger-release`.
 3. Create and push a protected `vX.Y.Z` tag under a separate explicit approval.
 
 The tag starts `.github/workflows/release.yml`. Do not move or recreate a tag after a release has been published.
@@ -64,10 +64,10 @@ The workflow runs:
 
 1. Linux-hosted release preflight against the tagged source and compatibility matrix.
 2. Full Windows verification and unsigned NSIS, MSI, and portable builds on `windows-latest`.
-3. Full macOS verification and an unsigned universal DMG on the registered MacBook.
+3. Full macOS verification and an unsigned universal DMG on GitHub’s Apple Silicon runner for v1.1.0 or on the dedicated MacBook for other tags.
 4. GitHub-hosted checksum verification, provenance attestation, and draft release assembly.
 
-One failed or missing platform blocks the assembler. If the MacBook was offline, bring it online and rerun failed jobs. Re-running the same tag may replace assets only while the release remains a draft.
+One failed or missing platform blocks the assembler. For a self-hosted run, bring the MacBook runner online before retrying. Re-running the same tag may replace assets only while the release remains a draft.
 
 To start a complete manual rebuild, bind both the workflow ref and input to the same protected tag:
 
@@ -81,16 +81,16 @@ Download every draft asset and `SHA256SUMS.txt`, then verify:
 
 ```bash
 sha256sum -c SHA256SUMS.txt
-gh attestation verify <downloaded-file> -R Remindz/bambu-filament-migrator
+gh attestation verify <downloaded-file> -R RemindZ/Spool-Ledger
 ```
 
 On Windows, dogfood the NSIS installer, MSI installer, and portable executable. On macOS, dogfood the DMG and verify the application opens through the normal unsigned Gatekeeper approval flow. Confirm the displayed app version and complete a read-only discovery pass.
 
 ## 6. Complete public media
 
-Upload `docs/marketing/videos/spool-ledger-promo-v2.mp4` through a GitHub issue or pull-request draft. Copy the generated `https://github.com/user-attachments/assets/...` URL into the root README on its own line so GitHub renders the video player. The draft used for uploading does not need to be submitted.
+Upload `docs/marketing/videos/spool-ledger-launch.mp4` through a GitHub issue or pull-request draft. Copy the generated `https://github.com/user-attachments/assets/...` URL into the root README on its own line so GitHub renders the video player. The draft used for uploading does not need to be submitted.
 
-Run README formatting and local-link checks again after replacing the poster fallback.
+When the signed-in editor is unavailable, keep the full-length silent preview, a reduced-motion still and direct links to both MP4s in the repository. Verify all images and both film downloads from GitHub after publication. Run README formatting and local-link checks again.
 
 ## 7. Publish explicitly
 

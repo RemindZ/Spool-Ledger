@@ -50,20 +50,24 @@ describe("desktop layout containment", () => {
 
   it("keeps the step bench within the available desktop viewport", () => {
     expect(css).toMatch(
-      /\.route-shell\s*\{[^}]*height:\s*clamp\(540px,\s*calc\(100dvh - 262px\),\s*940px\);[^}]*overflow:\s*hidden;/s,
+      /\.route-shell\s*\{[^}]*height:\s*clamp\(420px,\s*calc\(100dvh - 232px\),\s*940px\);[^}]*overflow:\s*hidden;/s,
     );
     expect(css).toMatch(
       /\.route-shell > \.step-rail\.is-open > \.rail-body\s*\{[^}]*overflow:\s*auto;/s,
     );
     expect(css).toMatch(/\.picker-stage\s*\{[^}]*overflow:\s*auto;/s);
     expect(css).toMatch(
-      /\.route-shell > \.step-rail\.is-open > \.rail-head,\s*\.route-shell > \.step-rail\.is-open > \.rail-body\s*\{[^}]*min-width:\s*600px;/s,
+      /\.route-shell > \.step-rail\.is-open > \.rail-body\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*var\(--step-height\) 0 0;[^}]*min-width:\s*600px;/s,
     );
   });
 
   it("animates the accordion and drilldown with the specified timings", () => {
     expect(css).toMatch(
-      /\.route-shell > \.step-rail\s*\{[^}]*flex:\s*0 0 84px;[^}]*transition:\s*flex-grow 0\.44s var\(--ease-standard\);/s,
+      /\.route-shell > \.step-rail\s*\{[^}]*flex:\s*1 0 0;[^}]*transition:\s*flex-grow 0\.44s var\(--ease-standard\);/s,
+    );
+    expect(css).not.toContain("writing-mode: vertical-rl");
+    expect(css).toMatch(
+      /\.route-shell > \.step-rail\.is-open\s*\{[^}]*flex-grow:\s*1\.6;/,
     );
     expect(css).toMatch(
       /animation:\s*rail-reveal 0\.36s 0\.1s var\(--ease-standard\) both;/,
@@ -79,9 +83,20 @@ describe("desktop layout containment", () => {
     );
   });
 
+  it("keeps long footer menus scrollable inside the workspace", () => {
+    expect(css).toMatch(
+      /\.picker-foot \.popover-body\s*\{[^}]*max-height:[^}]*overflow:\s*auto;/s,
+    );
+  });
+
   it("stacks the accordion into horizontal 68px bars below 900px", () => {
     const narrow = css.slice(css.lastIndexOf("@media (max-width: 900px)"));
     expect(narrow).toMatch(/\.route-shell\s*\{[^}]*flex-direction:\s*column;/s);
+    expect(narrow).toMatch(
+      /\.picker-foot \.popover,\s*\.picker-filters \.filter-menu\s*\{[^}]*position:\s*static;/s,
+    );
+    expect(narrow).toMatch(/\.rail-head\s*\{[^}]*height:\s*auto;/s);
+    expect(narrow).toMatch(/\.rail-body\s*\{[^}]*position:\s*static;/s);
     expect(narrow).toMatch(
       /\.rail-spine\s*\{[^}]*min-height:\s*68px;[^}]*flex-direction:\s*row;/s,
     );

@@ -115,17 +115,13 @@
         <span class="dependency-alert" aria-hidden="true">
           <AlertTriangle size={19} />
         </span>
-        <div>
-          <p class="section-kicker">Plan dependency</p>
-          <h2 id={titleId}>Target profile required</h2>
-        </div>
+        <h2 id={titleId}>Target profile required</h2>
       </header>
 
       <div class="modal-dialog-content dependency-content">
         <p>
-          The selected filaments need target profiles that are not available
-          under their expected Generic names. Choose a verified compatible
-          profile or remove every affected filament.
+          Choose a compatible Bambu profile for each target, or remove the
+          listed filaments from this migration.
         </p>
 
         {#each issues as issue (issue.id)}
@@ -240,15 +236,16 @@
     gap: 0.75rem;
   }
 
-  header :global(.section-kicker),
   header h2 {
-    margin: 0;
+    font-size: 20px;
+    letter-spacing: -0.02em;
   }
 
   .dependency-alert {
     display: grid;
     width: 2.25rem;
     height: 2.25rem;
+    flex-shrink: 0;
     place-items: center;
     border-radius: 50%;
     color: var(--warning-strong);
@@ -258,6 +255,9 @@
   .dependency-content {
     display: grid;
     gap: 1rem;
+    padding: 20px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -273,11 +273,12 @@
     min-width: 0;
     margin: 0;
     padding: 1rem;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
   }
 
   .dependency-issue legend {
+    color: var(--text);
     padding: 0 0.35rem;
     font-weight: 760;
     overflow-wrap: anywhere;
@@ -312,9 +313,11 @@
     align-items: flex-start;
     gap: 0.65rem;
     padding: 0.7rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius);
     cursor: pointer;
+    color: var(--text);
+    background: var(--surface);
   }
 
   .dependency-options label:has(input:checked) {
@@ -324,6 +327,7 @@
 
   .dependency-options input {
     margin-top: 0.15rem;
+    accent-color: var(--action);
   }
 
   .dependency-options span {
@@ -333,12 +337,13 @@
 
   .dependency-options small {
     color: var(--text-muted);
+    font-size: 13px;
   }
 
   .dependency-unavailable {
     padding: 0.65rem;
     border-radius: var(--radius-sm);
-    color: var(--warning-strong) !important;
+    color: var(--text) !important;
     background: var(--warning-soft);
   }
 

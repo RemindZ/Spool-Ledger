@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { Printer } from "@lucide/svelte";
   import { api } from "../api";
   import type { PrinterTarget } from "../types";
 
@@ -48,7 +47,36 @@
     <img src={artworkUrl} alt={printer.name} />
   {:else}
     <span data-testid="printer-artwork-fallback" aria-hidden="true">
-      <Printer size={28} strokeWidth={1.45} />
+      <svg
+        width="44"
+        height="44"
+        viewBox="0 0 48 48"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+      >
+        <rect
+          x="7"
+          y="4"
+          width="34"
+          height="40"
+          rx="4"
+          fill="var(--surface-raised)"
+        />
+        <path d="M7 11h34M7 38h34M12 8h6M34 8h2" />
+        <rect
+          x="11"
+          y="15"
+          width="26"
+          height="19"
+          rx="1.5"
+          fill="var(--surface-muted)"
+        />
+        <path d="M20 15v4l4 4 4-4v-4" fill="var(--surface-raised)" />
+        <path d="M18 31h12M19 28h10M21 25h6" stroke="var(--bambu-ink)" />
+      </svg>
     </span>
   {/if}
 </span>
@@ -71,9 +99,6 @@
   }
 
   .printer-artwork > span {
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
     color: var(--text-muted);
-    background: var(--surface-raised);
   }
 </style>

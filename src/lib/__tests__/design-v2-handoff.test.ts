@@ -179,7 +179,7 @@ describe("Spool Ledger design v2 handoff", () => {
   it("keeps synthetic inventory and onboarding captures on the production identity", () => {
     const fixture = read("tests/visual/FixtureApp.svelte");
 
-    expect(fixture).toContain('state === "initial" || state === "setup"');
+    expect(fixture).toContain('scene === "initial" || scene === "setup"');
     expect(fixture).toContain('src="/spool-ledger-lockup-transparent.png"');
     expect(fixture).toContain('src="/spool-ledger-logo-light.png"');
     expect(fixture).toContain('src="/spool-ledger-logo-dark.png"');
@@ -257,6 +257,24 @@ describe("Spool Ledger design v2 handoff", () => {
     expect(readme).not.toContain("Printer-selectable");
     expect(readme).not.toContain("AMS-ready");
     expect(fixture).not.toMatch(/Polymaker|Sunlu/i);
+  });
+
+  it("leads with the current synthetic film and keeps the previous demo in the archive", () => {
+    const readme = read("README.md");
+    const launch = "docs/marketing/videos/spool-ledger-launch.mp4";
+    expect(readme).toContain(launch);
+    expect(readme).toContain("Synthetic demo");
+    expect(readme.indexOf(launch)).toBeLessThan(
+      readme.indexOf("61-second showcase"),
+    );
+    for (const cut of ["launch", "vertical"]) {
+      const file = readFileSync(
+        `${root}/docs/marketing/videos/spool-ledger-${cut}.mp4`,
+      );
+      expect(file.subarray(4, 8).toString()).toBe("ftyp");
+      expect(file.indexOf("moov")).toBeGreaterThan(0);
+      expect(file.indexOf("moov")).toBeLessThan(file.indexOf("mdat"));
+    }
   });
 
   it("embeds the V5 showcase using its permanent GitHub attachment URL", () => {

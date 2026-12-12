@@ -2,195 +2,135 @@
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/marketing/graphics/spool-ledger-header.png" />
     <source type="image/webp" srcset="docs/marketing/graphics/spool-ledger-header.webp" />
-    <img src="docs/marketing/graphics/spool-ledger-header.gif" alt="Spool Ledger · Bambu Filament Migrator, with gently rotating Blender-rendered filament spools" width="100%" />
+    <img src="docs/marketing/graphics/spool-ledger-header.gif" alt="Spool Ledger · Bambu Filament Migrator, with rotating filament spools" width="100%" />
   </picture>
 </p>
 
+<h2 align="center">Bring your filament profiles to Bambu Studio</h2>
+
 <p align="center">
-  <strong>Bring your Orca filament profiles into Bambu Studio without setting them up again.</strong>
+  Pick the OrcaSlicer profiles you already use. Give them names you recognize.<br />
+  Review every printer and nozzle combination before you save a single file.
 </p>
 
 <p align="center">
-  Choose built-in or custom Orca profiles, select the printers and nozzles you use, review the result, and let Bambu Studio handle its normal synchronization flow.
+  <strong><a href="https://github.com/RemindZ/Spool-Ledger/releases">Download Spool Ledger</a></strong>
+  &nbsp; · &nbsp; <a href="https://raw.githubusercontent.com/RemindZ/Spool-Ledger/main/docs/marketing/videos/spool-ledger-launch.mp4">32-second tour with sound</a>
+  &nbsp; · &nbsp; <a href="#your-first-migration">Get started</a>
 </p>
+
+<p align="center">Windows 11 x64 · Free and open source · No telemetry</p>
+
+<a href="https://raw.githubusercontent.com/RemindZ/Spool-Ledger/main/docs/marketing/videos/spool-ledger-launch.mp4">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/workspace-materials.png" />
+    <img src="docs/marketing/graphics/launch-preview.webp" width="100%" alt="Download the tour with sound. The silent preview shows three sample PLA profiles, two nozzle sizes and six operations, ending with Bambu Studio sync and AMS confirmation pending." />
+  </picture>
+</a>
 
 <p align="center">
-  <code>Windows 11</code>&nbsp;&nbsp;·&nbsp;&nbsp;<code>Local-first</code>&nbsp;&nbsp;·&nbsp;&nbsp;<code>No telemetry</code>&nbsp;&nbsp;·&nbsp;&nbsp;<code>AGPL-3.0</code>
+  <sub>Synthetic demo · Three PLA profiles, two nozzle sizes, six changes to review. <a href="docs/marketing/README.md">Film guide</a> · <a href="https://raw.githubusercontent.com/RemindZ/Spool-Ledger/main/docs/marketing/videos/spool-ledger-vertical.mp4">16-second vertical MP4</a></sub>
 </p>
 
-## Product showcase
+## Your first migration
 
-https://github.com/user-attachments/assets/92cafb6c-3c00-48e3-aed0-8e0e4b72615d
+Open Bambu Studio once, sign in and add your official printer. If you use OrcaSlicer, make sure the profiles you want are installed on this computer.
 
-Watch the 61-second showcase with narration and music. It shows the actual Windows desktop app in light mode, using a temporary demonstration workspace for local profile creation. Bambu Studio synchronization and your printer or AMS check come next. [How this demo was made](docs/marketing/AI-DISCLOSURE.md#product-facing-showcase-v5).
+1. **Pick your library.** On first launch, choose your source apps, profile types, printers and default nozzles. These choices only set up the workspace.
+2. **Choose filaments.** Open a material to browse individual presets. Check the box on a material or type to select the entire visible group. Use **Show selected only** to check your list.
+3. **Check the names.** Keep the defaults or change how the slicing preset and the AMS custom filament will appear. You can turn either output off under **Outputs**.
+4. **Choose nozzles.** Select the sizes you use for each printer, then choose **Continue to review**. You can still change your mind.
+5. **Review and save.** Check the proposed changes. Resolve any blocked rows, choose **Commit migration** and confirm. Save any open work in Bambu Studio first. Spool Ledger asks it to close gracefully.
 
-## Keep the profiles you already tuned
+![The light workspace showing selected PLA and PETG profiles, filters and the next step](docs/screenshots/workspace-materials.png)
 
-Bambu Studio normally presents Bambu and Generic filament choices. Spool Ledger lets you select compatible profiles you already use in OrcaSlicer, including built-in profiles and your own custom profiles, then prepare them for Bambu Studio through a reviewed local migration.
+<details>
+<summary><strong>See setup, inventory and theme options</strong></summary>
 
-<table>
-  <tr>
-    <td width="50%">
-      <img src="docs/marketing/graphics/explainers/profile-selection.png" alt="Choose built-in and custom Orca filament profiles" />
-    </td>
-    <td width="50%">
-      <img src="docs/marketing/graphics/explainers/expanded-bambu-list.png" alt="Use a broader organized filament profile list in Bambu Studio" />
-    </td>
-  </tr>
-  <tr>
-    <td align="center"><strong>Choose what you want</strong><br />Built-in profiles, custom profiles, and only the hardware you use.</td>
-    <td align="center"><strong>Keep more useful choices</strong><br />Reuse your tuned settings instead of rebuilding them one by one.</td>
-  </tr>
-</table>
+Choose the printers you actually use. You can change them later in **Manage enabled printers**.
 
-### Why use Spool Ledger?
+![First-run choices for source apps, profile types and default nozzle sizes](docs/screenshots/setup-workspace.png)
 
-- **Save setup time.** Move several compatible profiles together instead of typing settings again.
-- **Choose your own library.** Use supported OrcaSlicer system profiles or your own custom profiles.
-- **Limit the result.** Select only the official Bambu printers and nozzle diameters you use.
-- **Review before writing.** See exact names, operations, conflicts, and blocked items in a frozen plan.
-- **Stay local.** Spool Ledger does not ask for Bambu credentials or call undocumented cloud APIs.
-- **Restore safely.** Restore only files still owned by a migration run, without unpacking an entire account backup.
+While Spool Ledger reads the catalog, your source files stay untouched.
 
-## Interface
+![Profile inventory with a count of the presets read so far](docs/screenshots/inventory-loading.png)
 
-### First-run setup
+Choose automatic, light or dark appearance. All screenshots use synthetic data and the built-in printer illustration.
 
-![Spool Ledger Windows desktop setup with installed printer artwork and nozzle options](docs/screenshots/setup-workspace.png)
+![The same setup in light and dark themes](docs/screenshots/theme-comparison.png)
 
-Choose OrcaSlicer, Bambu Studio, or both as sources. Select factory or custom profiles, enable official printers, and set default nozzles. The destination manager can change these defaults later. This screenshot shows the actual desktop application's printer cards and installed artwork.
+</details>
 
-### Profile inventory
+## What happens if something changes?
 
-![Spool Ledger cataloging eligible filament presets](docs/screenshots/inventory-loading.png)
+**A name already exists.** Use the blocked-row button to find the conflict. Rename the output, skip it or explicitly choose a supported update. Spool Ledger checks the plan again. It stops if the source or destination changes before the write.
 
-Spool Ledger discovers supported profiles and reports real loaded and total counts. Source files are not changed while the inventory is built.
+**A target profile is missing.** In **Target profile required**, choose a validated Bambu profile or remove the affected filaments. Spool Ledger never makes up a template or silently passes through unknown settings.
 
-### Choose filament profiles
+**You want to undo a run.** Open **Restore** to preview the files. Spool Ledger can undo changes to files recorded by that run only while their contents still match. Files you edited afterward stay yours.
 
-![Spool Ledger workspace with filament profiles grouped by material](docs/screenshots/workspace-materials.png)
+<details>
+<summary><strong>See a blocked plan and a restore preview</strong></summary>
 
-The workspace moves through three steps: filament profiles, naming, and printers and nozzles. Start with a material, narrow it to a type such as Matte or Carbon fiber, then pick the exact presets. Filter by source, manufacturer, compatible printer, or migration status at any level.
+![The plan flags a settings mismatch for a single nozzle and disables commit](docs/screenshots/review-plan.png)
 
-### Frozen plan review
+![Restore distinguishes files it can undo from later edits it will preserve](docs/screenshots/restore-preview.png)
 
-![Spool Ledger frozen migration plan with allowed and blocked operations](docs/screenshots/review-plan.png)
+</details>
 
-Every plan is read-only and fingerprinted. Blocked operations must be resolved, skipped, or renamed safely before commit can begin. Missing target templates are never fabricated.
+## How do I know it worked?
 
-### Run and evidence
+**Run & verify** shows four separate checks. Bambu Studio handles its own synchronization. Check your printer or AMS before recording the last step.
 
-![Spool Ledger transaction phases and evidence ledger](docs/screenshots/run-evidence.png)
+| Status            | What it tells you                                                        |
+| ----------------- | ------------------------------------------------------------------------ |
+| Created locally   | Spool Ledger saved and checked the files on this computer.               |
+| Loaded by Bambu   | Bambu Studio recognized the profiles.                                    |
+| Cloud ID assigned | A unique setting ID appeared during sync.                                |
+| AMS confirmed     | You checked the listed targets in the AMS view and confirmed visibility. |
 
-Local creation, Bambu Studio loading, cloud ID assignment, and human AMS verification are recorded as separate states. The screenshot uses synthetic cloud-ID evidence and leaves AMS verification pending.
+![A synthetic run with cloud IDs assigned and the AMS check still pending](docs/screenshots/run-evidence.png)
 
-### Journal-owned restore
-
-![Spool Ledger path-specific restore preview](docs/screenshots/restore-preview.png)
-
-Restore previews every run-owned path. If another process changed a migrated file later, Spool Ledger preserves it instead of overwriting it.
-
-### Light and dark themes
-
-![Spool Ledger light and dark setup workspace comparison](docs/screenshots/theme-comparison.png)
-
-System, light, and dark modes use the same migration workflow.
+If sync times out, the local files stay in place. Check Bambu Studio and use **Retry synchronization**. You can also [read about receipts and recovery](docs/receipts.md).
 
 ## Current support
 
-| Platform       | Status                | Notes                               |
-| -------------- | --------------------- | ----------------------------------- |
-| Windows 11 x64 | Stable (v1.0.0)       | Unsigned Windows installers and app |
-| macOS          | Alpha preview         | Universal build. Needs more testing |
-| Linux          | Not release-supported | No Linux release is available       |
+| Platform       | Availability                                                                                                            |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Windows 11 x64 | Choose the setup installer, MSI or portable executable.                                                                 |
+| macOS          | Universal alpha preview. **macOS needs more testing.** [Send feedback](https://github.com/RemindZ/Spool-Ledger/issues). |
+| Linux          | Not release-supported.                                                                                                  |
 
-Spool Ledger v1.0.0 is the first stable Windows x64 release, with unsigned packages. macOS remains an unsigned, unnotarized alpha preview. **macOS needs more testing, and we welcome your feedback.**
-
-See [the release process](docs/release/RELEASING.md) for packaging and verification details.
-
-Linux support is deferred while Windows and macOS are prepared for the initial release. If you would use Spool Ledger on Linux, [open an issue](https://github.com/Remindz/bambu-filament-migrator/issues) and tell us your distribution, desktop environment, and how you installed Bambu Studio and OrcaSlicer. This will help prioritize the Linux formats and environments with real demand.
-
-> [!NOTE]
-> Spool Ledger is independent software. It is not affiliated with or endorsed by Bambu Lab or the OrcaSlicer project.
+Packages are unsigned and the macOS preview is unnotarized. See [download and checksum guidance](docs/release/unsigned-release-notice.md). The screenshots and films show the v1.1.0 workspace. The earlier v0.9.0 beta uses a different interface.
 
 ## What it does
 
-1. Discovers installed OrcaSlicer and Bambu Studio profile roots plus eligible Bambu user accounts.
-2. Registers additional source folders through the operating system's native folder picker. Rust validates and stores the path; the web interface never receives an unrestricted path field.
-3. Resolves profile inheritance without modifying source files.
-4. Filters by source application, kind, manufacturer, material, family, variant, printer compatibility, and migration status.
-5. Enables official printers discovered from installed Bambu manifests and selects supported nozzle diameters independently.
-6. Previews separate slicing-preset and custom-filament names with ordered wildcard or regular-expression rules.
-7. Builds a frozen plan and reports collisions, unsupported fields, and missing target-profile dependencies before writing.
-8. Stages and parses every output, asks Bambu Studio to close gracefully, creates a backup, and commits through a path-owned journal.
-9. Launches the normal authenticated Bambu Studio client and observes local sidecar changes for synchronization evidence.
-10. Previews restore eligibility and preserves anything another process changed after commit.
+Spool Ledger reads OrcaSlicer system and user presets and Bambu Studio user presets. It creates Bambu slicing presets and custom filament identities for **installed official Bambu printers**. You can also register a source folder under **Catalog**. Removing that registration leaves your files in place.
 
-Installed Bambu printer cover art is read through backend-held catalog and printer IDs. If approved installed artwork is unavailable, the interface uses its local printer glyph. The application does not redistribute Bambu printer artwork.
+<details>
+<summary><strong>Privacy, backups and compatibility</strong></summary>
 
-Manual source registrations live in the application's versioned `manual-source-roots-v1.json` file. Unregistering a folder removes it from discovery only and never deletes source profiles.
+- Spool Ledger requests no Bambu credentials and makes no requests to Bambu cloud services. The update check reads public GitHub release information. It sends no profile data.
+- The migration engine resolves inheritance and [checks fields](docs/field-policy.md) before transfer. It stops on unsupported settings, unsafe names, unresolved inheritance and identity conflicts.
+- The plan records source fingerprints and destination state. The writer stages and validates files, makes a backup, then records exact changes in a journal and receipt. Restore never unpacks a full account backup over your files.
+- A local filament ID is separate from the `PFUS` setting ID that Bambu Studio may obtain during sync. Spool Ledger never creates a cloud ID. The receipt distinguishes `created_local`, `loaded_by_bambu`, `cloud_id_assigned` and operator-recorded `ams_verified`.
+- Receipts may contain local paths and identifiers. Review them before sharing. Printer cover art stays on your computer.
 
-Advanced output controls can create only slicing presets or only custom-filament identities for a run. At least one output remains required.
+</details>
 
-## Safety model
+<details>
+<summary><strong>Earlier narrated tour</strong> · previous interface</summary>
 
-- Discovery and planning are read-only.
-- A frozen plan records source fingerprints and exact destination byte state.
-- Execution stops if a source or destination changes before commit.
-- Output paths come from a server-held plan and stay inside the selected eligible account.
-- Existing profiles are never silently replaced.
-- A missing target template is never fabricated. Choices are limited to current validated installed profiles, validated Bambu user sources, or removing every affected source.
-- Every write is staged, parsed, backed up, journaled, and recorded in a receipt.
-- Automatic rollback and Restore touch only paths owned by the run.
-- A file changed externally after commit is reported and preserved.
-- Tests write only to synthetic fixtures, temporary roots, or copied accounts. Installed-profile acceptance is read-only.
-- Bambu Studio is never force-killed and its interface is never automated.
+This 61-second showcase uses the earlier desktop interface in a temporary demonstration workspace. It shows local creation. Bambu Studio synchronization and your printer or AMS check come next. [Production notes](docs/marketing/AI-DISCLOSURE.md#product-facing-showcase-v5)
 
-## Local, cloud, and AMS truth
+https://github.com/user-attachments/assets/92cafb6c-3c00-48e3-aed0-8e0e4b72615d
 
-Spool Ledger creates local profile data. It requests no Bambu credentials, stores no credentials, and sends no request to Bambu cloud services. Bambu Studio performs its own normal synchronization through the account session it already owns.
+</details>
 
-Evidence uses four separate levels:
+<details>
+<summary><strong>Build and test from source</strong></summary>
 
-1. `created_local`: generated files were committed and parsed locally.
-2. `loaded_by_bambu`: Bambu Studio acknowledged the local profile.
-3. `cloud_id_assigned`: a unique cloud setting ID appeared through the normal Bambu Studio flow.
-4. `ams_verified`: an operator confirmed visibility from the printer or AMS workflow.
-
-A deterministic local `P.......` filament ID is identity metadata. A `PFUS...` setting ID belongs to Bambu Studio or its synchronization flow. Spool Ledger never fabricates a `PFUS` value, never treats a cloud ID as AMS proof, and never records `ams_verified` automatically.
-
-## Conflict behavior
-
-Names are compared case-insensitively on every platform. Planning blocks case-only collisions, identity collisions, differing effective material settings, unsafe Windows names, duplicate outputs, unsupported source fields, missing parents, and inheritance cycles.
-
-- **Update** is available only for a characterized destination transition chosen explicitly by the operator.
-- **Skip** resolves an operation without writing it.
-- **Rename** changes the destination identity before rebuilding the plan.
-- **Replace** remains blocked unless the adapter can prove a safe transition.
-
-## Privacy
-
-All profile processing is local. There is no telemetry and no credential storage. Run receipts contain local paths, operation metadata, and hashes, so review them before sharing. Public fixtures contain synthetic account IDs and reconstructed profile data only.
-
-## Support the project
-
-Spool Ledger is free and open source. If it saves you time, donations help keep it maintained.
-
-<p align="center">
-  <a href="https://buymeacoffee.com/Remitec"><strong>☕ Buy me a coffee</strong></a>
-</p>
-
-The completed-run page also provides this link through the operating system's default browser. Spool Ledger sends no donation telemetry and never handles payment details.
-
-## Build from source
-
-### Requirements
-
-- Node.js 24
-- Rust 1.88
-- Windows WebView2 for the accepted Windows build
-
-### Install and verify
+Use Node.js 24 and Rust 1.88. The Windows build also needs WebView2.
 
 ```bash
 npm ci
@@ -207,13 +147,9 @@ cargo test --manifest-path src-tauri/Cargo.toml
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --all-features -- -D warnings
 ```
 
-Run the desktop application during development:
+Run the desktop app with `npm run tauri dev`. For visual development, run `npm run dev` and open [the synthetic workspace](http://localhost:1420/tests/visual/). It uses the real controls with sample data. It cannot perform a migration.
 
-```bash
-npm run tauri dev
-```
-
-Build Windows artifacts separately. Producing MSI and NSIS in one Tauri invocation currently triggers a reproducible executable lock warning.
+Build the Windows packages separately to avoid the Tauri executable lock.
 
 ```bash
 npm run tauri build -- --bundles nsis
@@ -221,17 +157,14 @@ npm run tauri build -- --bundles msi
 npm run tauri build -- --no-bundle
 ```
 
-The resulting unsigned artifacts are:
+See the [release process](docs/release/RELEASING.md), [product scope](SCOPE.md), [design](DESIGN.md) and [contributor guidelines](CONTRIBUTING.md).
 
-- NSIS installer: `src-tauri/target/release/bundle/nsis/Spool Ledger_1.0.0_x64-setup.exe`
-- MSI installer: `src-tauri/target/release/bundle/msi/Spool Ledger_1.0.0_x64_en-US.msi`
-- Standalone executable: `src-tauri/target/release/bambu-filament-migrator.exe`
-- Checksum manifest: `src-tauri/target/release/bundle/SHA256SUMS.txt`
+</details>
 
-The behavior and acceptance contract is in [SCOPE.md](SCOPE.md). Project rules are in [CLAUDE.md](CLAUDE.md). The interface handoff is in [DESIGN.md](DESIGN.md).
+## Support and license
 
-## License
+[Report an issue](https://github.com/RemindZ/Spool-Ledger/issues) · [Contribute](CONTRIBUTING.md) · [Buy me a coffee](https://buymeacoffee.com/Remitec)
 
-Copyright (C) 2026 Matthias (RemindZ).
+Spool Ledger is independent software. It is not affiliated with or endorsed by Bambu Lab or the OrcaSlicer project.
 
-Spool Ledger, permanently described as Bambu Filament Migrator, is licensed under the GNU Affero General Public License, version 3 (`AGPL-3.0`). See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
+Copyright (C) 2026 Matthias (RemindZ). Licensed under [AGPL-3.0](LICENSE). See [NOTICE.md](NOTICE.md).

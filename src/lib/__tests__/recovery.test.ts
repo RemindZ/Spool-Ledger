@@ -70,6 +70,7 @@ describe("RunStatus", () => {
       screen.getByRole("button", { name: "Open journal-owned restore" }),
     );
     expect(onRetrySync).toHaveBeenCalledOnce();
+    expect(onRetrySync).toHaveBeenCalledWith();
     expect(onOpenRestore).toHaveBeenCalledOnce();
   });
 
@@ -243,6 +244,29 @@ describe("RunRail", () => {
     ).toBe(String(2 / 9));
   });
 
+  it("does not label the final step complete when monitoring stopped", () => {
+    const { container } = render(RunRail, {
+      props: {
+        rail: runRail({
+          local: [...local, { phase: "finished", elapsed_ms: 500 }],
+          sync: [{ phase: "monitoring", elapsed_ms: 0 }],
+          executing: false,
+          localFailed: false,
+          syncing: false,
+          syncExpected: true,
+          syncStopped: true,
+        }),
+      },
+    });
+
+    expect(container.querySelector(".phase-list")).not.toHaveClass(
+      "is-finished",
+    );
+    expect(
+      container.querySelector('[aria-current="step"] .phase-name'),
+    ).toHaveTextContent("Stopped");
+  });
+
   it("settles on the last step with a measured total when finished", () => {
     const { container } = render(RunRail, {
       props: {
@@ -323,6 +347,55 @@ describe("RestorePanel", () => {
     expect(
       screen.getByText("Externally changed - preserve"),
     ).toBeInTheDocument();
+  });
+
+  it("explains the effect of undoing each file change before confirmation", () => {
+    render(RestorePanel, {
+      props: {
+        result,
+        preview: {
+          paths: [
+            ...preview.paths,
+            { ...preview.paths[0], path: "prior.json", action: "update" },
+            {
+              ...preview.paths[0],
+              path: "removed.json",
+              action: "delete",
+              current_sha256: null,
+              expected_committed_sha256: null,
+            },
+          ],
+        },
+        onPreview: vi.fn(),
+        onRestore: vi.fn(),
+      },
+    });
+    const row = (path: string) => screen.getByText(path).closest("li");
+    expect(row(preview.paths[0].path)).toHaveTextContent(
+      "Remove the file this run created",
+    );
+    expect(row(preview.paths[1].path)).toHaveTextContent(
+      "Keep the current version",
+    );
+    expect(row("prior.json")).toHaveTextContent("Restore the previous version");
+    expect(row("removed.json")).toHaveTextContent(
+      "Bring back the deleted file",
+    );
+  });
+
+  it("preserves external deletions and disables restore when no paths match", () => {
+    render(RestorePanel, {
+      props: {
+        result,
+        preview: { paths: [{ ...preview.paths[1], current_sha256: null }] },
+        onPreview: vi.fn(),
+        onRestore: vi.fn(),
+      },
+    });
+    expect(screen.getByText("Leave the file absent")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Restore 0 owned paths" }),
+    ).toBeDisabled();
   });
 
   it("requires confirmation with the run ID before restoring", async () => {

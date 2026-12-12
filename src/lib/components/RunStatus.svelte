@@ -1,5 +1,11 @@
 <script lang="ts">
-  import { ArchiveRestore, RotateCw } from "@lucide/svelte";
+  import {
+    AlertTriangle,
+    ArchiveRestore,
+    CheckCircle2,
+    CircleDashed,
+    RotateCw,
+  } from "@lucide/svelte";
   import type { EvidenceLevel, LocalRunResult, SyncResult } from "../types";
 
   let {
@@ -42,7 +48,7 @@
           tone: "progress",
           title: "Committing local profiles",
           detail:
-            "The local transaction is running. Each step reports when it finishes.",
+            "Follow the steps to see when the backup and local files are ready.",
         };
       }
       if (localError) {
@@ -55,7 +61,7 @@
       return {
         tone: "idle",
         title: "Waiting for a committed run",
-        detail: "Commit a frozen plan to begin local execution.",
+        detail: "Open Review plan and choose Commit migration to start.",
       };
     }
     const count = result.committed_files;
@@ -66,7 +72,7 @@
       return {
         tone: "progress",
         title: "Synchronizing with Bambu Studio",
-        detail: `${committed}. Waiting for local acknowledgement and unique PFUS IDs.`,
+        detail: `${committed}. Waiting for Bambu Studio to load the profiles and assign cloud IDs.`,
       };
     }
     if (syncError) {
@@ -93,7 +99,9 @@
     return {
       tone: "success",
       title: committed,
-      detail: "The run has a path-owned backup and per-file journal.",
+      detail: count
+        ? "Open Run details to find your backup checksum and receipt."
+        : "This run made no local file changes.",
     };
   });
 
@@ -102,6 +110,13 @@
       !syncing &&
       (Boolean(syncError) || Boolean(synchronization?.timed_out)),
   );
+  const StatusIcon = $derived(
+    verdict.tone === "success"
+      ? CheckCircle2
+      : verdict.tone === "warning"
+        ? AlertTriangle
+        : CircleDashed,
+  );
 </script>
 
 <section
@@ -109,31 +124,103 @@
   data-tone={verdict.tone}
   aria-labelledby="run-status-heading"
 >
-  <span class="tag run-tag"
-    >{result
-      ? result.run_id
-      : executing
-        ? "Local transaction"
-        : "No committed run"}</span
-  >
-  {#key verdict.title}
-    <h2 id="run-status-heading" class="run-status-headline">
-      {verdict.title}
-    </h2>
-  {/key}
-  <p role="status">{verdict.detail}</p>
+  <div class="status-text">
+    <span class="run-tag"
+      >{result
+        ? result.run_id
+        : executing
+          ? "Local transaction"
+          : "No committed run"}</span
+    >
+    {#key verdict.title}
+      <h2 id="run-status-heading" class="run-status-headline">
+        {verdict.title}
+      </h2>
+    {/key}
+    <p role="status">{verdict.detail}</p>
+  </div>
+  <span class="verdict-icon" aria-hidden="true"><StatusIcon size={24} /></span>
   {#if (result && onOpenRestore) || canRetry}
     <div class="run-status-actions">
       {#if canRetry}
-        <button class="btn btn-secondary" type="button" onclick={onRetrySync}>
+        <button
+          class="btn btn-primary"
+          type="button"
+          onclick={() => onRetrySync()}
+        >
           <RotateCw size={15} /> Retry synchronization
         </button>
       {/if}
       {#if result && onOpenRestore}
-        <button class="btn btn-secondary" type="button" onclick={onOpenRestore}>
+        <button class="btn btn-quiet" type="button" onclick={onOpenRestore}>
           <ArchiveRestore size={15} /> Open journal-owned restore
         </button>
       {/if}
     </div>
   {/if}
 </section>
+
+<style>
+  .run-status {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px 16px;
+    overflow-wrap: anywhere;
+  }
+  .verdict-icon {
+    display: grid;
+    grid-area: 1 / 1;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--surface-muted);
+    color: var(--text-soft);
+  }
+  [data-tone="success"] .verdict-icon {
+    color: var(--bambu-ink);
+    background: var(--bambu-soft);
+  }
+  [data-tone="warning"] .verdict-icon {
+    color: var(--warning);
+    background: var(--warning-soft);
+  }
+  [data-tone="progress"] .verdict-icon {
+    color: var(--bambu-ink);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-tone="progress"] .verdict-icon {
+      animation: node-orbit 6s linear infinite;
+    }
+  }
+  .status-text {
+    display: grid;
+    gap: 5px;
+  }
+  .run-tag {
+    color: var(--text-soft);
+    font: 12px var(--font-mono);
+  }
+  .run-status-headline {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.2;
+  }
+  .status-text p {
+    color: var(--text-soft);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .run-status-actions {
+    grid-column: 2;
+    margin: 0;
+  }
+  .run-status-actions .btn {
+    min-height: 36px;
+  }
+  @media (max-width: 580px) {
+    .run-status-actions {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -162,6 +162,11 @@
       ?.focus({ preventScroll: true });
   }
 
+  function backToWorkspace() {
+    activeView = "setup";
+    void openStep(step);
+  }
+
   function continueRoute() {
     if (step < STEPS.length - 1) void openStep(step + 1);
     else void buildPlan();
@@ -1125,8 +1130,8 @@
               <div>
                 <strong>Frozen plan <code>{appState.plan.id}</code></strong>
                 <p>
-                  Local generation cannot guarantee cloud persistence or AMS
-                  visibility.
+                  This writes local files. Bambu Studio handles sync. Check the
+                  AMS separately.
                 </p>
               </div>
               <button
@@ -1142,7 +1147,15 @@
           {:else}
             <div class="view-empty">
               <h2>No migration plan yet</h2>
-              <p>Build a migration plan to review exact output operations.</p>
+              <p>
+                Choose presets and printers in the workspace, then continue to
+                review.
+              </p>
+              <button
+                class="btn btn-primary"
+                type="button"
+                onclick={backToWorkspace}>Back to workspace</button
+              >
             </div>
           {/if}
         </div>
@@ -1155,8 +1168,7 @@
           tabindex="-1"
         >
           <div class="section-head">
-            <h2>Follow every step</h2>
-            <p>Local execution and cloud-facing evidence stay separate.</p>
+            <h2>Run & verify</h2>
           </div>
           <div class="run-layout">
             <RunRail {rail} />
@@ -1211,11 +1223,16 @@
             />
           {:else}
             <div class="view-empty">
-              <h2>No journal-owned restore available</h2>
+              <h2>Nothing to restore yet</h2>
               <p>
-                Commit a migration before previewing journal-owned restore
-                paths.
+                After a migration, you can preview which files are safe to
+                restore.
               </p>
+              <button
+                class="btn btn-primary"
+                type="button"
+                onclick={backToWorkspace}>Back to workspace</button
+              >
             </div>
           {/if}
         </div>

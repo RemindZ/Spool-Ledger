@@ -98,6 +98,7 @@ const requirements: Array<[string, string[], number]> = [
   ["--text-soft", panelSurfaces, 4.5],
   ["--text-faint", panelSurfaces, 4.5],
   ["--orca-ink", panelSurfaces, 4.5],
+  ["--on-source", ["--orca"], 4.5],
   ["--on-action", ["--action", "--action-hover"], 4.5],
   ["--on-danger", ["--danger"], 4.5],
   ["--control-border", ["--surface", "--surface-raised", "--surface-muted"], 3],
@@ -173,6 +174,9 @@ describe("theme contrast", () => {
     }
     expect(css).toMatch(
       /\.danger-button\s*\{[^}]*color:\s*var\(--on-danger\);/s,
+    );
+    expect(css).toMatch(
+      /input::placeholder\s*\{[^}]*color:\s*var\(--text-soft\);[^}]*opacity:\s*1;/s,
     );
     for (const selector of [String.raw`\.support-button:hover`]) {
       expect(css).toMatch(

@@ -237,8 +237,8 @@
               aria-label="Rule pattern"
               bind:value={pattern}
               placeholder={kind === "wildcard"
-                ? "Overture PLA *"
-                : "(?i)^Overture PLA (.*)$"}
+                ? "Luma PLA *"
+                : "(?i)^Luma PLA (.*)$"}
               spellcheck="false"
             /></label
           >
@@ -355,7 +355,7 @@
           />
           <span
             ><strong>Create Bambu slicing presets</strong><small
-              >Normal user presets for the selected printer family</small
+              >Use these profiles when you slice a model in Bambu Studio.</small
             ></span
           >
         </label>
@@ -373,7 +373,7 @@
           />
           <span
             ><strong>Create AMS custom filaments</strong><small
-              >Flattened profile JSON and paired synchronization sidecar</small
+              >Create local filament entries for Bambu Studio to sync.</small
             ></span
           >
         </label>

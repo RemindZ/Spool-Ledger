@@ -124,9 +124,9 @@ Release requirements that must not regress:
 
 ## Documentation and demo media
 
-- README media uses actual production components. Synthetic data remains the default; the owner-approved first-run setup screenshot is captured from the real desktop application with read-only installed-profile discovery and actual printer artwork. Real workflow recordings require explicit approval for their data and execution scope.
+- README media uses actual production components. Use the synthetic visual fixture for all current README screenshots and videos, including first-run setup. Real workflow recordings require explicit approval for their data and execution scope.
 - Do not expose personal account IDs, local paths, tokens, or live profile contents.
-- By user request, documentation demonstrations must not use Sunlu or Polymaker. Use synthetic vendors such as Fiberlogy and Overture.
+- By user request, documentation demonstrations must not use Sunlu or Polymaker. Use the fictional vendors from the visual fixture.
 - Never stage or invent progress as a claim about a live migration. Label fixture-based screenshots and video as synthetic demonstrations.
 - The product tour may use the exact supplied logo and an original low-key audio bed. Keep license/provenance notes beside the media.
 - Documentation must distinguish local profile creation, Bambu loading, cloud ID assignment, and human AMS verification.

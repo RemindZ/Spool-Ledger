@@ -73,10 +73,7 @@
       <span class="support-mark"><Coffee size={20} /></span>
       <div>
         <h3 id="support-heading">Support Spool Ledger</h3>
-        <p>
-          Spool Ledger is free and open source. If it saved you time, donations
-          help keep it maintained.
-        </p>
+        <p>Spool Ledger is free and open source. Donations help maintain it.</p>
         {#if supportError}<p class="support-error" role="alert">
             {supportError}
           </p>{/if}
@@ -87,3 +84,44 @@
     </aside>
   {/if}
 </section>
+
+<style>
+  .run-details > summary {
+    padding: 12px 20px;
+    font-size: 13px;
+  }
+  .run-details > summary strong,
+  .support-card h3 {
+    font-size: 14px;
+  }
+  .run-counts,
+  .result-facts dd {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .result-facts dt {
+    font: 600 13px var(--font-body);
+    text-transform: none;
+  }
+  .result-facts > div {
+    min-width: 0;
+    padding: 12px 16px;
+  }
+  .result-summary .support-card {
+    padding: 16px 20px;
+    background: var(--surface);
+    border-color: var(--hairline);
+  }
+  .support-card p,
+  .support-button {
+    font-size: 13px;
+  }
+  @media (max-width: 600px) {
+    .support-card {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .support-button {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -53,6 +53,29 @@ const printers: PrinterTarget[] = [
 afterEach(cleanup);
 
 describe("official printer picker", () => {
+  it("keeps unavailable nozzle sizes visible and prevents selecting an unusable printer", () => {
+    const printer = printers[0];
+    render(PrinterPicker, {
+      catalogId: "targets:1",
+      printers: [
+        {
+          ...printer,
+          nozzles: printer.nozzles.map((nozzle) => ({
+            ...nozzle,
+            supported: false,
+          })),
+        },
+      ],
+      enabledPrinterIds: new Set<string>(),
+      selectedNozzles: {},
+      onChange: vi.fn(),
+    });
+
+    expect(screen.getByLabelText("Enable Bambu Lab H2C")).toBeDisabled();
+    expect(screen.getByLabelText("Bambu Lab H2C 0.4 mm nozzle")).toBeDisabled();
+    expect(screen.getByText("No supported nozzles")).toBeInTheDocument();
+  });
+
   it("enables 0.4 mm by default and never exposes custom printers", async () => {
     const onChange = vi.fn();
     render(PrinterPicker, {

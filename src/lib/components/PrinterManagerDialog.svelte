@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick } from "svelte";
   import type { PrinterTarget } from "../types";
-  import PrinterPicker from "./PrinterPicker.svelte";
+  import PrinterPicker, { nozzleGuidance } from "./PrinterPicker.svelte";
 
   let {
     open,
@@ -32,10 +32,8 @@
   let draftNozzles = $state<Record<string, Set<string>>>({});
   let returnFocus: HTMLElement | null = null;
 
-  const valid = $derived(
-    [...draftEnabled].every(
-      (printerId) => (draftNozzles[printerId]?.size ?? 0) > 0,
-    ),
+  const guidance = $derived(
+    nozzleGuidance(printers, draftEnabled, draftNozzles),
   );
 
   $effect(() => {
@@ -76,7 +74,7 @@
   }
 
   function save() {
-    if (!valid) return;
+    if (guidance) return;
     if (dialog?.open) dialog.close();
     onSave(new Set(draftEnabled), draftNozzles);
     void restoreFocus();
@@ -102,11 +100,10 @@
   >
     <div class="modal-dialog-surface">
       <header>
-        <p class="section-kicker">Destination defaults</p>
         <h2 id={titleId}>Manage enabled printers</h2>
         <p>
-          Enabled official printers appear in the destination rail. New printer
-          models stay disabled until you add them here.
+          Choose the printers and nozzle sizes to show in your workspace. New
+          printers stay off until you add them.
         </p>
       </header>
       <div class="modal-dialog-content manager-content">
@@ -117,28 +114,27 @@
           selectedNozzles={draftNozzles}
           onChange={updateDraft}
         />
-        {#if !valid}
-          <p class="manager-validation" role="status">
-            Choose at least one supported nozzle for every enabled printer.
-          </p>
-        {/if}
       </div>
       <footer>
-        <span
-          >{draftEnabled.size} of {printers.filter(
-            (printer) => printer.kind === "official",
-          ).length} enabled</span
-        >
+        <span role="status">
+          {#if guidance}
+            {guidance}
+          {:else}
+            {draftEnabled.size} of {printers.filter(
+              (printer) => printer.kind === "official",
+            ).length} enabled
+          {/if}
+        </span>
         <button
           bind:this={cancelButton}
           type="button"
-          class="secondary-button"
+          class="btn btn-secondary"
           onclick={cancel}>Cancel</button
         >
         <button
           type="button"
-          class="primary-button"
-          disabled={!valid}
+          class="btn btn-primary"
+          disabled={!!guidance}
           onclick={save}>Save changes</button
         >
       </footer>
@@ -149,16 +145,33 @@
 <style>
   .printer-manager-dialog {
     width: min(62rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 1rem);
   }
 
   .printer-manager-dialog .modal-dialog-surface {
     width: 100%;
-    max-height: min(48rem, calc(100vh - 2rem));
+    max-height: min(48rem, calc(100dvh - 2rem));
+    grid-template-rows: auto minmax(0, 1fr) auto;
   }
 
   header {
     display: grid;
     gap: 0.25rem;
+  }
+
+  header h2 {
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  header,
+  footer {
+    font-size: 0.875rem;
+    padding: 1.125rem 1.25rem;
+  }
+
+  footer {
+    align-items: center;
   }
 
   header h2,
@@ -172,20 +185,14 @@
   }
 
   .manager-content {
+    padding: 1.25rem;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
 
-  .manager-validation {
-    margin: 0.75rem 0 0;
-    padding: 0.6rem 0.7rem;
-    border-radius: var(--radius-sm);
-    color: var(--warning-strong);
-    background: var(--warning-soft);
-  }
-
   footer > span {
     margin-right: auto;
+    overflow-wrap: anywhere;
   }
 
   @media (max-width: 34rem) {
@@ -193,8 +200,10 @@
       width: calc(100vw - 1rem);
     }
 
-    .printer-manager-dialog .modal-dialog-surface {
-      max-height: calc(100vh - 1rem);
+    .manager-content,
+    header,
+    footer {
+      padding: 0.875rem;
     }
 
     footer > span {

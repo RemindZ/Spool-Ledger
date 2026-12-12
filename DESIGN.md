@@ -43,7 +43,7 @@ Brand hues are fills and marks. Text and control boundaries use contrast tokens 
 | --- | --- | --- | --- |
 | `--text-faint` | `oklch(43% 0.024 162.2)` | `oklch(74% 0.016 163.06)` | Kickers, table headers, helper text (4.5:1) |
 | `--orca-ink` | `oklch(48% 0.145 47)` | `oklch(78% 0.11 50)` | Orca source text (4.5:1) |
-| `--action` / `--on-action` | Bambu green / `#07120C` | Bambu green / `oklch(20% 0.02 163.06)` | Primary action fill and label (4.5:1) |
+| `--action` / `--on-action` | `#007343` / `#FFFFFF` | Bambu green / `oklch(20% 0.02 163.06)` | Primary action fill and label (4.5:1) |
 | `--on-danger` | white | `oklch(20% 0.02 163.06)` | Label on danger fill (4.5:1) |
 | `--control-border` | `oklch(58% 0.025 160)` | `oklch(64% 0.02 163.06)` | Input, select, and checkbox boundaries (3:1) |
 | `--focus-ring` | `oklch(48% 0.14 148)` | Bambu green | Solid 2 px focus outline (3:1) |
@@ -76,7 +76,7 @@ Two supplied textures carry the surface language. Both are generated decorative 
 - `filament-header-texture.png`, a photographic filament roll, appears only on the title bar, as a `cover` background at 32 % opacity positioned `center 54%`.
 - `texture-companion-infill.png`, a rectilinear FDM infill skin, appears only on the collapsed step spines, the open step header bar and the Run & verify rail header. It tiles at 320 × 320 px and shows at 43 % over `#2E3833`.
 
-The step icons (`step-icon-filament.png`, `step-icon-naming.png`, `step-icon-printer.png`) appear at 46 px on spines and 42 px with a soft drop shadow in open headers. Never redraw the logo, the icons or the textures.
+The step icons (`step-icon-filament.png`, `step-icon-naming.png`, `step-icon-printer.png`) appear at 38 px on closed steps and 42 px with a soft drop shadow in open headers. Never redraw the logo, the icons or the textures.
 
 ## Information architecture
 
@@ -85,34 +85,23 @@ The step icons (`step-icon-filament.png`, `step-icon-naming.png`, `step-icon-pri
 The chrome is two rows. The work area starts below them, with no intro card or separate stepper. The workspace heading is visually hidden for screen readers.
 
 1. The title bar, which is also the drag region: the Spool Ledger lockup (184 px), the route **OrcaSlicer → Bambu Studio** with an orange source dot and screen-reader detection state, and one theme button at the right end.
-2. The toolbar (62 px): the tabs Workspace, Review plan, Run & verify and Restore, the **Destination** account select, and a green-tinted **Local only** chip.
+2. The toolbar has a minimum height of 56 px. It holds the tabs Workspace, Review plan, Run & verify and Restore, the **Destination** account select, and a green-tinted **Local only** chip.
 
-Source folders and discovery refresh live in the Catalog popover of the filament picker footer. The platform is not labelled, because Windows is the only release platform. No sample-workspace chip appears in production.
+Source folders and discovery refresh live in the Catalog popover of the filament picker footer. The toolbar leaves platform and release information to the documentation. No sample-workspace chip appears in production.
 
 Do not expose unrestricted file paths as editable inputs. Discovery and account selection operate through backend-approved opaque IDs.
 
 ### Main routing bench
 
-The bench is a three-step accordion: **Filament profiles → Naming → Printers & nozzles**. Exactly one step is open at a time and the workspace starts on Filament profiles. The bench height is `clamp(540px, calc(100dvh - 262px), 940px)`.
+The three steps share a horizontal header. **Filament profiles** opens first, followed by **Naming** and **Printers & nozzles**. Only one panel is open at a time. Its controls span the full width below the header, so names and controls stay aligned as the active section expands.
 
-```text
-┌──────────────────────────────────────────────┬────┬────┐
-│ 01 Filament profiles (textured header)       │ 02 │ 03 │
-│ Source · Manufacturer · Search               │    │    │
-│ All materials / PLA / Matte                  │spine│spine│
-│ material cards, type cards or preset rows    │    │    │
-│ N presets selected · Show selected only ...  │  2 │  2 │
-└──────────────────────────────────────────────┴────┴────┘
- Step 1 of 3 · Filament profiles   3 sources 2 targets 2 outputs  [Continue to naming →]
-```
+The header is 78 px high, or 68 px in a compact desktop window. The workspace height is `clamp(420px, calc(100dvh - 232px), 940px)`. Closed steps show their icon, title and live count. Larger windows also show the step number. Each closed step is a button that moves focus to the newly opened heading.
 
-Collapsed steps are 84 px textured spines, completed steps on the left and upcoming steps on the right. A spine shows the mono step number (with a 6 px green square once completed), the step icon, the vertical title, and a live count ("3 selected", "2 outputs", "2 targets"). The whole spine is a button that opens its step and moves focus to the step heading.
-
-The action bar below the bench shows "Step N of 3 · Title" with a one-line hint, the source, target and output counts, a readiness tag, **Back** (hidden on step 1) and one primary button: **Continue to naming**, **Continue to printers**, **Continue to review**. The last one builds the frozen plan with the existing command and opens Review plan.
+The action bar shows the current step, a short hint, readiness, **Back** from step 2 onward and a single primary action. **Continue to naming** and **Continue to printers** advance without writing. **Continue to review** builds the frozen plan, reports progress and opens Review plan. On wide screens the last step includes source, target and output counts.
 
 Readiness is checked per step: step 1 needs a preset ("Select a preset"); step 2 needs an output and a valid AMS template ("Enable an output", "Fix the AMS template"); step 3 needs presets, targets, outputs and an eligible account ("Select hardware" and so on). The tag reads "Ready to continue" on steps 1 and 2 and "Ready to build" on step 3.
 
-Below 900 px the accordion stacks vertically and spines become 68 px horizontal bars. Never introduce horizontal page scrolling. Tables may scroll inside their own containers.
+At 900 px and below the steps stack. Each closed step is at least 68 px high. The open header follows its content height. Never introduce horizontal page scrolling. Tables may scroll inside their own containers.
 
 ### First-run setup
 
@@ -128,9 +117,9 @@ The interface must preserve this order:
 2. Select one eligible Bambu destination account.
 3. Catalog source profiles.
 4. Filter and select source profiles.
-5. Select official printers discovered from installed Bambu manifests.
-6. Select nozzle diameters independently per printer.
-7. Configure separate slicing-preset and AMS-identity names.
+5. Configure separate slicing-preset and AMS-identity names.
+6. Select official printers discovered from installed Bambu manifests.
+7. Select nozzle diameters independently per printer.
 8. Review a deterministic plan.
 9. Resolve supported conflicts explicitly.
 10. Commit locally through staging, backup, journal, and transactional writes.
@@ -142,7 +131,7 @@ A plan becomes stale whenever source selection, target selection, naming, rules,
 
 ## Filament profiles step
 
-The picker is a three-tier drilldown.
+The picker is a three-tier drilldown. Decorative spool renders help distinguish materials. The colors are visual cues only. Reset filters restores the full list and preserves the selection.
 
 - **Filters:** a **Source** checklist grouped OrcaSlicer and Bambu Studio (System presets, Your presets, each with a count), a **Manufacturer** checklist with its own search box, and the retained **Compatible printer** and **Migration status** checklists. Every value starts checked. Select all and Clear all act only on the values a menu search shows. A filtered trigger gets a 1 px inner outline.
 - **Search presets** searches name, material and type within the current level and shows flat results grouped by "Material · Type".

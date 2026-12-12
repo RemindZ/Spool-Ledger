@@ -16,7 +16,9 @@
     rail.steps.filter((step) => step.state === "done").length,
   );
   const barWidth = $derived(
-    rail.finished ? 100 : Math.round((doneCount / rail.steps.length) * 100),
+    rail.finished && !rail.stopped
+      ? 100
+      : Math.round((doneCount / rail.steps.length) * 100),
   );
 
   function stateText(state: RailStepState, index: number): string {
@@ -36,7 +38,7 @@
   </div>
   <ol
     class="phase-list"
-    class:is-finished={rail.finished}
+    class:is-finished={rail.finished && !rail.stopped}
     class:is-stopped={rail.stopped}
     style:--phase-progress={rail.progress}
   >
@@ -52,7 +54,13 @@
           >
         </span>
         <span class="phase-copy">
-          <span class="phase-name">{step.name}</span>
+          <span class="phase-name"
+            >{rail.finished && index === rail.activeIndex
+              ? rail.stopped
+                ? "Stopped"
+                : "Finished"
+              : step.name}</span
+          >
           <span class="phase-hint"><small>{step.hint}</small></span>
           <span class="sr-only">{stateText(step.state, index)}</span>
         </span>
@@ -65,3 +73,35 @@
     {/each}
   </ol>
 </aside>
+
+<style>
+  .run-rail-kicker {
+    font: 500 13px var(--font-body);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .phase-time,
+  .phase-num {
+    font-size: 11px;
+  }
+  .phase-hint small {
+    font-size: 12px;
+  }
+  .phase.active .phase-copy {
+    grid-column: 2 / -1;
+  }
+  .phase-time:empty {
+    display: none;
+  }
+  .run-rail .phase.skipped {
+    opacity: 1;
+    color: var(--text-soft);
+  }
+  .run-rail .is-stopped .phase.active .phase-node {
+    border-color: var(--warning);
+    background: var(--warning-soft);
+  }
+  .run-rail .is-stopped .phase.active {
+    background: var(--warning-soft);
+  }
+</style>
