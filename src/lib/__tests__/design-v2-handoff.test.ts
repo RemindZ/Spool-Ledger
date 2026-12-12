@@ -22,6 +22,19 @@ describe("Spool Ledger design v2 handoff", () => {
     expect(app).toContain('src="/spool-ledger-logo-dark.png"');
   });
 
+  it("uses the app icon in Windows setup, uninstall and the browser tab", () => {
+    const { bundle } = JSON.parse(read("src-tauri/tauri.conf.json"));
+    const icon = "icons/icon.ico";
+    expect(bundle.icon).toContain(icon);
+    expect(bundle.windows?.nsis).toMatchObject({
+      installerIcon: icon,
+      uninstallerIcon: icon,
+    });
+    expect(readFileSync(`${root}/public/favicon.png`)).toEqual(
+      readFileSync(`${root}/src-tauri/icons/32x32.png`),
+    );
+  });
+
   it("preserves the approved production identity asset hashes", () => {
     const approved = {
       "spool-ledger-lockup-transparent.png":
