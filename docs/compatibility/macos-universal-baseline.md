@@ -1,15 +1,15 @@
 # macOS universal compatibility baseline
 
-- **Release status:** v1.1.0 alpha preview only. Full acceptance remains pending.
+- **Release status:** v1.1.1 alpha preview only. Full acceptance remains pending.
 - **Architecture:** universal (`arm64` and `x86_64`)
 - **Minimum target:** macOS 12.0, pending real-installation confirmation
 - **Signing:** unsigned and unnotarized
 - **Bambu Studio:** pending characterization
 - **OrcaSlicer:** pending characterization
 
-The owner approved an unsigned macOS alpha preview for v1.1.0. Previous approvals covered v0.9.0 and v1.0.0. The v1.0.0 approval was recorded on 2026-10-01. The release contract checks `alpha_preview_tag` against the specific approved tag. Each later version requires separate approval.
+On 2026-12-12 the owner approved the unsigned v1.1.1 macOS alpha on GitHub’s Apple Silicon runner. Previous approvals covered v0.9.0, v1.0.0 and v1.1.0. The v1.0.0 approval was recorded on 2026-10-01. The release contract checks `alpha_preview_tag` against the specific approved tag. Each later version requires separate approval.
 
-Keep `release_enabled` set to `false` in `release-matrix.json` until every acceptance item has recorded evidence. The automated results below cover earlier builds. Installation on Intel Macs and macOS 12 still needs confirmation. If you try v1.1.0, please [share your feedback](https://github.com/RemindZ/Spool-Ledger/issues) with your Mac model, macOS version and slicer versions.
+Keep `release_enabled` set to `false` in `release-matrix.json` until every acceptance item has recorded evidence. The automated results below cover earlier builds. Installation on Intel Macs and macOS 12 still needs confirmation. If you try v1.1.1, please [share your feedback](https://github.com/RemindZ/Spool-Ledger/issues) with your Mac model, macOS version and slicer versions.
 
 ## Automated evidence
 
