@@ -35,6 +35,7 @@ use std::sync::{Arc, Mutex};
 use tauri::ipc::{Channel, Response};
 use tauri::{AppHandle, State};
 use tauri_plugin_dialog::DialogExt;
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 const MANUAL_SOURCE_ROOTS_FILE: &str = "manual-source-roots-v1.json";
@@ -1703,7 +1704,7 @@ impl MigrationService {
         )])?;
         let run_id = Uuid::new_v4().simple().to_string();
         let staging_root = self.config.data_root.join("staging").join(&run_id);
-        let updated_time = chrono::Utc::now().timestamp();
+        let updated_time = OffsetDateTime::now_utc().unix_timestamp();
         let existing_sidecars = if stored.outputs.custom_filaments {
             load_existing_sidecars(&stored.plan, &account.account.path)?
         } else {
@@ -1937,7 +1938,7 @@ impl MigrationService {
                     .to_owned(),
             ));
         }
-        let recorded_at = chrono::Utc::now().timestamp();
+        let recorded_at = OffsetDateTime::now_utc().unix_timestamp();
         let evidence = AmsVerificationEvidence {
             operation_ids: request.operation_ids.clone(),
             recorded_at,

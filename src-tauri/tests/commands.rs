@@ -2185,6 +2185,8 @@ fn synchronization_launches_bambu_monitors_journaled_sidecars_and_updates_receip
         checks: VecDeque::from([vec![]]),
     };
     let mut clock = FakeClock::default();
+    let unix_seconds = || std::time::UNIX_EPOCH.elapsed().unwrap().as_secs() as i64;
+    let started = unix_seconds();
     let local = fixture
         .service
         .execute_plan_with(ExecutePlanRequest { plan_id }, &mut process, &mut clock)
@@ -2195,6 +2197,7 @@ fn synchronization_launches_bambu_monitors_journaled_sidecars_and_updates_receip
         .canonicalize()
         .unwrap();
     let initial = std::fs::read(&info_path).unwrap();
+    let updated = InfoSidecar::parse(&initial).unwrap().updated_time();
     let cloud = String::from_utf8(initial.clone())
         .unwrap()
         .replace("setting_id = \n", "setting_id = PFUSunique123\n")
@@ -2253,6 +2256,8 @@ fn synchronization_launches_bambu_monitors_journaled_sidecars_and_updates_receip
     );
     assert!(!synchronization.timed_out);
     let receipt = RunReceipt::load(&local.receipt_path).unwrap();
+    assert_eq!(receipt.created_at, updated);
+    assert!((started..=unix_seconds()).contains(&receipt.created_at));
     assert_eq!(receipt.synchronization.as_ref(), Some(&synchronization));
 
     let verified_operation = synchronization.observations[0].operation_id.clone();
@@ -2265,10 +2270,9 @@ fn synchronization_launches_bambu_monitors_journaled_sidecars_and_updates_receip
         })
         .unwrap();
     let verified_receipt = RunReceipt::load(&local.receipt_path).unwrap();
-    assert_eq!(
-        verified_receipt.ams_verification.unwrap().operation_ids,
-        vec![verified_operation]
-    );
+    let verification = verified_receipt.ams_verification.unwrap();
+    assert!((started..=unix_seconds()).contains(&verification.recorded_at));
+    assert_eq!(verification.operation_ids, vec![verified_operation]);
 
     fixture.service.restore_owned(&local.run_id).unwrap();
     let restored_receipt = RunReceipt::load(&local.receipt_path).unwrap();
