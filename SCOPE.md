@@ -892,7 +892,7 @@ Exit gate: AC-001 through AC-021 have captured evidence for every claimed compat
 - Unsigned artifact disclosure; Apple Developer ID and Windows Authenticode signing remain deferred.
 - Machine-readable compatibility gate and draft release acceptance.
 - Completed-run Buy Me a Coffee link opened through one scoped system-browser permission.
-- Final pre-release step: upload `docs/marketing/videos/spool-ledger-promo-v2.mp4` as a GitHub user attachment and replace the README's linked poster fallback with the generated bare `https://github.com/user-attachments/assets/...` URL so GitHub renders the playable video with audio.
+- Embed the current product tour in the README as a GitHub video attachment with sound. Keep the full-resolution MP4 download and [verify playback](docs/release/RELEASING.md#6-complete-public-media).
 
 Exit gate: public v1 artifacts and documentation match verified platform support without unsupported claims.
 

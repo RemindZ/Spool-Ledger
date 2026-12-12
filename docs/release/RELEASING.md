@@ -88,9 +88,9 @@ On Windows, dogfood the NSIS installer, MSI installer, and portable executable. 
 
 ## 6. Complete public media
 
-Upload `docs/marketing/videos/spool-ledger-launch.mp4` through a GitHub issue or pull-request draft. Copy the generated `https://github.com/user-attachments/assets/...` URL into the root README on its own line so GitHub renders the video player. The draft used for uploading does not need to be submitted.
+Attach `docs/marketing/videos/spool-ledger-launch.mp4` to the presentation pull request. Use the GitHub editor or a GitHub CLI version that supports `gh pr edit <number> --attach docs/marketing/videos/spool-ledger-launch.mp4`. Copy the permanent `https://github.com/user-attachments/assets/...` URL into the root README on its own line. Keep the download link and the written tour available beside the player.
 
-When the signed-in editor is unavailable, keep the full-length silent preview, a reduced-motion still and direct links to both MP4s in the repository. Verify all images and both film downloads from GitHub after publication. Run README formatting and local-link checks again.
+Download the attachment without signing in and compare its SHA-256 with the MP4 in the repository. Check playback, audio, mobile layout and the reduced-motion header on GitHub. If uploads are unavailable, link a still poster to the original MP4 and retain both film downloads. Run README formatting and local-link checks again.
 
 ## 7. Publish explicitly
 

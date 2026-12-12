@@ -7,7 +7,7 @@
 | [Product tour](https://raw.githubusercontent.com/RemindZ/Spool-Ledger/main/docs/marketing/videos/spool-ledger-launch.mp4) | 32 seconds | 1920 × 1080 | [Landscape](graphics/posters/launch.jpg) |
 | [Mobile preview](https://raw.githubusercontent.com/RemindZ/Spool-Ledger/main/docs/marketing/videos/spool-ledger-vertical.mp4) | 16 seconds | 1080 × 1920 | [Portrait](graphics/posters/vertical.jpg) |
 
-Both films play at 30 fps with an original instrumental score. All key information appears on screen. The [silent README loop](graphics/launch-preview.webp) plays the complete tour at 15 fps. Download either MP4 for sound and full resolution.
+[Play the 32-second tour on GitHub](../../README.md#bring-your-filament-profiles-to-bambu-studio) or download either MP4 above. Both films play at 30 fps with an original instrumental score. All key information appears on screen. A [silent preview](graphics/launch-preview.webp) is also available for places that only support images.
 
 [Social posts and alt text](SOCIAL-COPY.md) · [Production notes](AI-DISCLOSURE.md) · [Checksums](SHA256SUMS.txt)
 

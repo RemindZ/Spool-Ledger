@@ -6,6 +6,7 @@
 - An original Blender model supplies the spinning spools and the app’s decorative material illustration. The logo uses the supplied `public/spool-ledger-lockup-transparent.png` unchanged. The animated lines, framing, typography and transitions were composed for these films.
 - “First Layer” is an original score synthesized for the edit at 120 beats per minute. Its instruments and interface sounds were generated with Python and NumPy. There is no narration or sampled third-party music.
 - The model, animation, score and edit were created with AI assistance. The posters and animated preview come from this production.
+- The [GitHub player attachment](https://github.com/user-attachments/assets/f32d2f98-6844-42e3-94f9-f93133f93ed2) matches the original 1920 × 1080 MP4 byte for byte. It contains all 960 frames and the 32-second AAC soundtrack. Its SHA-256 is `45ab8ebd6165b55cfab74f0e042c231919812463e65fb33571b554cc4d0b7202`.
 
 ## Earlier promos
 
@@ -56,15 +57,12 @@
 
 The setup, workspace, plan, run and restore screenshots come from the same synthetic visual fixture. The setup screenshot replaces the older v0.9.0 native capture. The fixture uses sample catalogs and the app’s built-in printer artwork fallback.
 
-## README header
+## README header and app icon
 
-- The header is an original eight-second Blender 5.0.1 animation rendered with Cycles and OptiX. It shows rotating filament spools and a gently opening-and-closing front flange. The disconnected decorative strand from the initial still was removed.
-- `graphics/spool-ledger-header.webp` supplies the full-color 1440 × 448 loop at 20 fps. `graphics/spool-ledger-header.gif` is an animated fallback at the same dimensions and 12.5 fps. Both loop continuously without audio. The README selects the clean 1800 × 560 `graphics/spool-ledger-header.png` still when the viewer requests reduced motion.
-- Twenty independent creative directions informed the final composition: a precision spool assembly, detailed filament windings, an orange routing curve, green accents, and a dark studio setting. Geometry, materials and lighting were authored for this image with AI assistance.
-- The exact supplied `public/spool-ledger-lockup-transparent.png` was composited over the render with proportional scaling. The logo was not traced, redrawn or reconstructed in 3D. The source PNG remains unchanged.
-- The sculpture is original decorative artwork, not an application screenshot, printer product, migration progress display, or evidence of synchronization.
-- All 160 WebP frames and 100 GIF frames were decoded and verified to change. Both versions run for exactly eight seconds; matching start/end poses were verified before encoding.
-- SHA-256: WebP `780369bfaddb0fc082bd9d43a6d5f5a4a45ba3cedb1e7433605b9146328ac03a`; GIF `87fc76e96e3c481493b08f339c54ddfd8a8e5413dd2fdff356ef3e6a085a2468`; reduced-motion PNG `827012ebdbc52806bd480200892488f692af3789fe15366d7ad48088625dfe05`.
+- One orange filament spool feeds two PLA presets, one for a 0.4 mm nozzle and one for a 0.6 mm nozzle. The animation illustrates how Spool Ledger uses nozzle selections. It does not show migration progress or sync results.
+- The six-second loop combines a new Blender 5.2.2 Cycles render of the film’s original spool model with animated paths, brass nozzle illustrations and typography drawn with Canvas. The supplied mark in `public/spool-ledger-logo-dark.png` sits on a new green tile. The logo was not traced, redrawn or reconstructed. The Tauri icon tool generated the desktop icons and favicon from that tile.
+- The WebP has 144 frames at 24 fps. The GIF fallback has 90 frames at 15 fps. Both measure 1440 × 448. The README uses a separate 1800 × 560 PNG for reduced motion. All frames decoded successfully, and the uncompressed first and closing poses matched exactly. [Media checksums](SHA256SUMS.txt) cover all three versions.
+- The earlier Blender 5.0.1 header used three spools and the supplied `public/spool-ledger-lockup-transparent.png` lockup. The original source assets remain unchanged.
 
 ## Graphics
 
