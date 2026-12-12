@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/marketing/graphics/spool-ledger-header.png" />
     <source type="image/webp" srcset="docs/marketing/graphics/spool-ledger-header.webp" />
-    <img src="docs/marketing/graphics/spool-ledger-header.gif" alt="Spool Ledger · Bambu Filament Migrator, with rotating filament spools" width="100%" />
+    <img src="docs/marketing/graphics/spool-ledger-header.gif" alt="Spool Ledger · Bambu Filament Migrator, one PLA profile routed to 0.4 mm and 0.6 mm nozzles" width="100%" />
   </picture>
 </p>
 
@@ -14,22 +14,19 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/RemindZ/Spool-Ledger/releases">Download Spool Ledger</a></strong>
-  &nbsp; · &nbsp; <a href="https://raw.githubusercontent.com/RemindZ/Spool-Ledger/main/docs/marketing/videos/spool-ledger-launch.mp4">32-second tour with sound</a>
+  <strong><a href="https://github.com/RemindZ/Spool-Ledger/releases/latest">Download Spool Ledger</a></strong>
   &nbsp; · &nbsp; <a href="#your-first-migration">Get started</a>
+  &nbsp; · &nbsp; <a href="https://raw.githubusercontent.com/RemindZ/Spool-Ledger/main/docs/marketing/videos/spool-ledger-launch.mp4">Download the 1080p tour</a>
 </p>
 
-<p align="center">Windows 11 x64 · Free and open source · No telemetry</p>
+<p align="center">Windows 11 x64 · macOS alpha · Free and open source · No telemetry</p>
 
-<a href="https://raw.githubusercontent.com/RemindZ/Spool-Ledger/main/docs/marketing/videos/spool-ledger-launch.mp4">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/workspace-materials.png" />
-    <img src="docs/marketing/graphics/launch-preview.webp" width="100%" alt="Download the tour with sound. The silent preview shows three sample PLA profiles, two nozzle sizes and six operations, ending with Bambu Studio sync and AMS confirmation pending." />
-  </picture>
-</a>
+https://github.com/user-attachments/assets/f32d2f98-6844-42e3-94f9-f93133f93ed2
 
 <p align="center">
-  <sub>Synthetic demo · Three PLA profiles, two nozzle sizes, six changes to review. <a href="docs/marketing/README.md">Film guide</a> · <a href="https://raw.githubusercontent.com/RemindZ/Spool-Ledger/main/docs/marketing/videos/spool-ledger-vertical.mp4">16-second vertical MP4</a></sub>
+  <sub>Synthetic demo · Three PLA profiles, two nozzle sizes, six changes to review.<br />
+  Use the speaker button for sound · 32 seconds ·
+  <a href="docs/marketing/README.md">Read the tour</a> · <a href="https://raw.githubusercontent.com/RemindZ/Spool-Ledger/main/docs/marketing/videos/spool-ledger-vertical.mp4">16-second vertical MP4</a></sub>
 </p>
 
 ## Your first migration

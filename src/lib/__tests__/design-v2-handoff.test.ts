@@ -22,6 +22,19 @@ describe("Spool Ledger design v2 handoff", () => {
     expect(app).toContain('src="/spool-ledger-logo-dark.png"');
   });
 
+  it("uses the app icon in Windows setup, uninstall and the browser tab", () => {
+    const { bundle } = JSON.parse(read("src-tauri/tauri.conf.json"));
+    const icon = "icons/icon.ico";
+    expect(bundle.icon).toContain(icon);
+    expect(bundle.windows?.nsis).toMatchObject({
+      installerIcon: icon,
+      uninstallerIcon: icon,
+    });
+    expect(readFileSync(`${root}/public/favicon.png`)).toEqual(
+      readFileSync(`${root}/src-tauri/icons/32x32.png`),
+    );
+  });
+
   it("preserves the approved production identity asset hashes", () => {
     const approved = {
       "spool-ledger-lockup-transparent.png":
@@ -263,6 +276,18 @@ describe("Spool Ledger design v2 handoff", () => {
     const readme = read("README.md");
     const launch = "docs/marketing/videos/spool-ledger-launch.mp4";
     expect(readme).toContain(launch);
+    const nativeFilm =
+      "https://github.com/user-attachments/assets/f32d2f98-6844-42e3-94f9-f93133f93ed2";
+    const intro = readme
+      .replaceAll("\r\n", "\n")
+      .split("## Your first migration")[0];
+    expect(intro).toContain(`\n\n${nativeFilm}\n\n`);
+    expect(intro).not.toContain("launch-preview.webp");
+    expect(
+      createHash("sha256")
+        .update(readFileSync(`${root}/${launch}`))
+        .digest("hex"),
+    ).toBe("45ab8ebd6165b55cfab74f0e042c231919812463e65fb33571b554cc4d0b7202");
     expect(readme).toContain("Synthetic demo");
     expect(readme.indexOf(launch)).toBeLessThan(
       readme.indexOf("61-second showcase"),
@@ -344,10 +369,12 @@ describe("Spool Ledger design v2 handoff", () => {
     expect(header.readUInt32BE(20)).toBe(560);
     expect(header.length).toBeLessThan(1_000_000);
     expect(createHash("sha256").update(header).digest("hex")).toBe(
-      "827012ebdbc52806bd480200892488f692af3789fe15366d7ad48088625dfe05",
+      "e03cb32b0a131cae8fef58cf8bd26ad45e3e58d1474fcc542ae776b664a9ac50",
     );
     const disclosure = read("docs/marketing/AI-DISCLOSURE.md");
     expect(disclosure).toContain("Blender 5.0.1");
+    expect(disclosure).toContain("Blender 5.2.2");
+    expect(disclosure).toContain("public/spool-ledger-logo-dark.png");
     expect(disclosure).toContain("public/spool-ledger-lockup-transparent.png");
     expect(disclosure).toContain(
       "logo was not traced, redrawn or reconstructed",
