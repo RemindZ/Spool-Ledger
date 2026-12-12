@@ -2,7 +2,9 @@
 
 All notable changes to Spool Ledger (Bambu Filament Migrator) are recorded here. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-12
+
+The redesigned workspace is available for Windows x64, with a universal macOS alpha for testing.
 
 ### Added
 
@@ -30,7 +32,7 @@ All notable changes to Spool Ledger (Bambu Filament Migrator) are recorded here.
 
 ## [1.0.0] - 2026-09-29
 
-First stable release for Windows x64.
+Tagged build. The macOS job was cancelled and no v1.0.0 installers were published.
 
 ### Added
 
@@ -73,5 +75,6 @@ First public beta.
 - Restore only transaction-owned files whose current hashes still match the recorded run.
 - Unsigned Windows x64 packages and an unsigned, unnotarized macOS alpha preview.
 
+[1.1.0]: https://github.com/RemindZ/Spool-Ledger/releases/tag/v1.1.0
 [1.0.0]: https://github.com/RemindZ/Spool-Ledger/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/RemindZ/Spool-Ledger/releases/tag/v0.9.0

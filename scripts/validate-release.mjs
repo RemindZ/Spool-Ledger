@@ -51,7 +51,7 @@ const releaseWorkflow = requireText(".github/workflows/release.yml", [
   "assemble-release:",
   "attest-release:",
   "assemble-draft-release:",
-  "runs-on: [self-hosted, macOS, ARM64, spool-ledger-release]",
+  'runs-on: ${{ github.ref == \'refs/tags/v1.1.0\' && \'macos-15\' || fromJSON(\'["self-hosted","macOS","ARM64","spool-ledger-release"]\') }}',
   "needs: [preflight, build-windows, build-macos]",
   "--target universal-apple-darwin",
   "--draft",

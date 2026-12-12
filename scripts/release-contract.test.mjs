@@ -224,6 +224,21 @@ describe("release contract", () => {
     ).toThrow(/evidence document/i);
   });
 
+  it("keeps the v1.1.0 Mac alpha opt-in specific to that tag", () => {
+    const alpha = structuredClone(matrix);
+    alpha.platforms[1].release_enabled = false;
+    alpha.platforms[1].pending = "Operator AMS acceptance";
+    alpha.platforms[1].alpha_preview_tag = "v1.1.0";
+    const check = (tag, alphaPreview) =>
+      validateReleaseMatrix(alpha, evidenceExists, { tag, alphaPreview });
+
+    expect(check("v1.1.0", true)).toBeUndefined();
+    expect(() => check("v1.1.0")).toThrow(/not release enabled/i);
+    expect(() => check("v1.1.1", true)).toThrow(/not release enabled/i);
+    alpha.platforms[1].alpha_preview_tag = "v1.1.1";
+    expect(() => check("v1.1.1", true)).toThrow(/invalid alpha preview/i);
+  });
+
   it("produces deterministic unsigned artifact names", () => {
     expect(artifactNames("0.1.0")).toEqual([
       "Spool-Ledger-v0.1.0-windows-x64-setup.exe",

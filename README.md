@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/RemindZ/Spool-Ledger/releases/tag/v0.9.0">Download the v0.9.0 beta</a></strong>
+  <strong><a href="https://github.com/RemindZ/Spool-Ledger/releases">Download Spool Ledger</a></strong>
   &nbsp; · &nbsp; <a href="https://raw.githubusercontent.com/RemindZ/Spool-Ledger/main/docs/marketing/videos/spool-ledger-launch.mp4">32-second tour with sound</a>
   &nbsp; · &nbsp; <a href="#your-first-migration">Get started</a>
 </p>
@@ -97,11 +97,11 @@ If sync times out, the local files stay in place. Check Bambu Studio and use **R
 
 | Platform       | Availability                                                                                                            |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Windows 11 x64 | Public beta v0.9.0. Choose the setup installer, MSI or portable executable.                                             |
+| Windows 11 x64 | Choose the setup installer, MSI or portable executable.                                                                 |
 | macOS          | Universal alpha preview. **macOS needs more testing.** [Send feedback](https://github.com/RemindZ/Spool-Ledger/issues). |
 | Linux          | Not release-supported.                                                                                                  |
 
-Packages are unsigned and the macOS preview is unnotarized. See [download and checksum guidance](docs/release/unsigned-release-notice.md). The screenshots and films show the redesigned workspace on the main branch. The v0.9.0 downloads use the earlier interface.
+Packages are unsigned and the macOS preview is unnotarized. See [download and checksum guidance](docs/release/unsigned-release-notice.md). The screenshots and films show the v1.1.0 workspace. The earlier v0.9.0 beta uses a different interface.
 
 ## What it does
 

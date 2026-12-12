@@ -1,15 +1,15 @@
 # macOS universal compatibility baseline
 
-- **Release status:** alpha preview in v0.9.0 and v1.0.0 only, not fully accepted
+- **Release status:** v1.1.0 alpha preview only. Full acceptance remains pending.
 - **Architecture:** universal (`arm64` and `x86_64`)
 - **Minimum target:** macOS 12.0, pending real-installation confirmation
-- **Signing:** unsigned initial-release artifact
+- **Signing:** unsigned and unnotarized
 - **Bambu Studio:** pending characterization
 - **OrcaSlicer:** pending characterization
 
-This row remains disabled for fully accepted releases in `release-matrix.json` until every acceptance item below has recorded evidence. A successful GitHub Actions build is not acceptance.
+The owner approved an unsigned macOS alpha preview for v1.1.0. Previous approvals covered v0.9.0 and v1.0.0. The v1.0.0 approval was recorded on 2026-10-01. The release contract checks `alpha_preview_tag` against the specific approved tag. Each later version requires separate approval.
 
-The owner explicitly authorized distribution as a macOS alpha preview for v0.9.0 despite unavailable detailed human acceptance records, and on 2026-10-01 authorized the same alpha preview for v1.0.0. `alpha_preview_tag` permits only the one matching tag, and the release contract accepts only owner-approved tags. The authorization does not establish full Mac support or carry forward to a later version. macOS alpha preview: additional testing is needed, and we welcome your feedback. The universal executable contains both architectures; this does not establish installed acceptance on Intel Macs or on the minimum macOS version.
+Keep `release_enabled` set to `false` in `release-matrix.json` until every acceptance item has recorded evidence. The automated results below cover earlier builds. Installation on Intel Macs and macOS 12 still needs confirmation. If you try v1.1.0, please [share your feedback](https://github.com/RemindZ/Spool-Ledger/issues) with your Mac model, macOS version and slicer versions.
 
 ## Automated evidence
 

@@ -37,11 +37,12 @@ describe("release workflow policy", () => {
     );
   });
 
-  it("routes only release tags to the hardened Mac runner", () => {
+  it("uses a hosted Mac for v1.1.0 and keeps other releases on the dedicated runner", () => {
     const workflow = read(".github/workflows/release.yml");
     expect(workflow).toContain(
-      "runs-on: [self-hosted, macOS, ARM64, spool-ledger-release]",
+      'runs-on: ${{ github.ref == \'refs/tags/v1.1.0\' && \'macos-15\' || fromJSON(\'["self-hosted","macOS","ARM64","spool-ledger-release"]\') }}',
     );
+    expect(workflow.match(/macos-15/g)).toHaveLength(1);
     expect(workflow).toContain("timeout-minutes: 90");
     expect(workflow).toContain('test "$GITHUB_REF_PROTECTED" = "true"');
     expect(workflow).toContain('test "$GITHUB_REF" = "refs/tags/$RELEASE_TAG"');
